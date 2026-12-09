@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import Icon from "@/components/Icon";
-import { CATEGORIES, PRODUCTS, REGIONS, filterProducts, Filter } from "@/lib/catalog";
+import { Catalog, filterProducts, Filter, regionOf } from "@/lib/catalog";
 
 const PRICES = [
   { v: "", label: "가격 전체" },
@@ -12,7 +12,8 @@ const PRICES = [
   { v: "30000", label: "3만원 이하" },
 ];
 
-export default function Browse({ month }: { month: number }) {
+export default function Browse({ month, catalog }: { month: number; catalog: Catalog }) {
+  const { regions: REGIONS, categories: CATEGORIES } = catalog;
   const sp = useSearchParams();
   const router = useRouter();
   const path = usePathname();
@@ -26,7 +27,7 @@ export default function Browse({ month }: { month: number }) {
     q: sp.get("q") ?? "",
     sort: (sp.get("sort") as Filter["sort"]) ?? "popular",
   };
-  const list = useMemo(() => filterProducts(PRODUCTS, f, month), [sp, month]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => filterProducts(catalog, f, month), [sp, month, catalog]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (sp.get("focus") === "1") searchRef.current?.focus(); }, [sp]);
 
@@ -79,7 +80,7 @@ export default function Browse({ month }: { month: number }) {
       </div>
 
       {list.length ? (
-        <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} month={month} />)}</div>
+        <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} month={month} region={regionOf(catalog, p.regionId)} />)}</div>
       ) : (
         <div className="card empty"><b>조건에 맞는 상품이 없어요</b>필터를 줄이거나 다른 지역을 골라 보세요.</div>
       )}

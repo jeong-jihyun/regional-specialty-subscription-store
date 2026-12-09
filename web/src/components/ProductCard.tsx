@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Photo from "./Photo";
-import { CYCLE_LABEL, Product, regionOf, won, inSeason } from "@/lib/catalog";
+import { CYCLE_LABEL, Product, Region, won, inSeason } from "@/lib/catalog";
 
-export default function ProductCard({ p, month }: { p: Product; month: number }) {
-  const r = regionOf(p.regionId);
+export default function ProductCard({ p, month, region: r }: { p: Product; month: number; region: Region }) {
   const season = inSeason(p, month) && p.seasonMonths.length < 12;
   return (
     <Link href={`/products/${p.id}`} className="card pCard" data-testid="product-card">

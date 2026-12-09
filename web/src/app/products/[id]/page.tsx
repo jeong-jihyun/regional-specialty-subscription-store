@@ -1,28 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PRODUCTS, categoryOf, producerOf, productOf, regionOf, won, inSeason } from "@/lib/catalog";
+import { getCatalog } from "@/lib/data";
 import { kstMonth } from "@/lib/time";
 import Icon from "@/components/Icon";
 import Photo, { photoOf } from "@/components/Photo";
 import CyclePicker from "./CyclePicker";
 import ProductCard from "@/components/ProductCard";
 
-export const revalidate = 3600;
+export const revalidate = 300;
+export const dynamicParams = true;
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ id: p.id })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const p = productOf((await params).id);
+  const p = productOf(await getCatalog(), (await params).id);
   return { title: p ? `${p.name} | 산지한입` : "상품 없음 | 산지한입" };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const p = productOf((await params).id);
+  const c = await getCatalog();
+  const p = productOf(c, (await params).id);
   if (!p) notFound();
   const month = kstMonth();
-  const r = regionOf(p.regionId);
-  const pr = producerOf(p.producerId);
+  const r = regionOf(c, p.regionId);
+  const pr = producerOf(c, p.producerId);
   const season = p.seasonMonths.length === 12 ? "연중" : p.seasonMonths.map((m) => `${m}월`).join("·");
-  const more = PRODUCTS.filter((x) => x.producerId === p.producerId && x.id !== p.id).slice(0, 2);
+  const more = c.products.filter((x) => x.producerId === p.producerId && x.id !== p.id).slice(0, 2);
 
   return (
     <main className="page detail">
@@ -34,7 +37,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </div>
 
         <div>
-          <span className="pTag">{r.en} · {categoryOf(p.categoryId).name}</span>
+          <span className="pTag">{r.en} · {categoryOf(c, p.categoryId).name}</span>
           <h1 className="title" style={{ marginTop: 4 }}>{p.name}</h1>
           <p className="sub">{pr.place} · {pr.name}</p>
 
@@ -76,7 +79,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       {more.length > 0 && (
         <section className="section">
           <div className="sectionHead"><h2>같은 생산자의 상품</h2></div>
-          <div className="grid">{more.map((x) => <ProductCard key={x.id} p={x} month={month} />)}</div>
+          <div className="grid">{more.map((x) => <ProductCard key={x.id} p={x} month={month} region={r} />)}</div>
         </section>
       )}
       <p className="notice">※ 예시 상품입니다. 실제 구성·중량은 수확 상황에 따라 달라질 수 있으며 결제가 이뤄지지 않습니다.</p>

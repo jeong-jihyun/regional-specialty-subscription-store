@@ -1,10 +1,11 @@
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import Photo, { photoOf } from "@/components/Photo";
-import { producerOf, PRODUCERS, PRODUCTS, REGIONS, inSeason, regionOf, won, productOf, CYCLE_LABEL } from "@/lib/catalog";
+import { producerOf, inSeason, regionOf, won, productOf, CYCLE_LABEL } from "@/lib/catalog";
+import { getCatalog } from "@/lib/data";
 import { kstMonth } from "@/lib/time";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 const REVIEWS = [
   { who: "김*연", product: "jeju-hallabong", stars: 5, text: "박스 열자마자 향이 확 올라와요. 크기도 고르고 상한 것 없이 왔어요." },
@@ -12,7 +13,9 @@ const REVIEWS = [
   { who: "이*진", product: "gb-apple", stars: 4, text: "가정용이라 모양은 제각각이지만 맛은 최고. 다음 회차는 격주로 바꿨어요." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const c = await getCatalog();
+  const { products: PRODUCTS, producers: PRODUCERS, regions: REGIONS } = c;
   const month = kstMonth();
   const seasonal = PRODUCTS.filter((p) => inSeason(p, month) && p.seasonMonths.length < 12).slice(0, 4);
   const popular = PRODUCTS.filter((p) => p.popular).slice(0, 4);
@@ -23,7 +26,7 @@ export default function Home() {
         {photoOf("hero") && <div className="heroBg"><Photo k="hero" emoji="" alt="" className="cover" sizes="(min-width:1024px) 1040px, 100vw" priority /></div>}
         <p className="heroKicker">{month}월 · LOCAL PICK</p>
         <h1 id="hero-title" className="heroTitle">이번 달 산지에서<br />가장 맛있는 것</h1>
-        <p className="heroText">{pick.name}, {producerOf(pick.producerId).place}에서 바로 보내드려요.</p>
+        <p className="heroText">{pick.name}, {producerOf(c, pick.producerId).place}에서 바로 보내드려요.</p>
         <div className="heroCta"><Link href={`/products/${pick.id}`} className="btn btnPrimary">이번 달 박스 보기</Link></div>
         {!photoOf("hero") && <span className="heroEmoji" aria-hidden>{pick.emoji}</span>}
       </section>
@@ -41,7 +44,7 @@ export default function Home() {
       <section className="section" aria-labelledby="box-title">
         <div className="sectionHead"><h2 id="box-title">{month}월 제철 박스</h2><Link href="/browse?season=1">전체 보기 ›</Link></div>
         <div className="grid">
-          {seasonal.map((p) => <ProductCard key={p.id} p={p} month={month} />)}
+          {seasonal.map((p) => <ProductCard key={p.id} p={p} month={month} region={regionOf(c, p.regionId)} />)}
         </div>
       </section>
 
@@ -85,7 +88,7 @@ export default function Home() {
             <article key={r.who} className="card review">
               <span className="stars" aria-label={`별점 ${r.stars}점`}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</span>
               <p style={{ marginTop: 6 }}>{r.text}</p>
-              <p className="caption" style={{ marginTop: 8 }}>{r.who} · {productOf(r.product)?.name}</p>
+              <p className="caption" style={{ marginTop: 8 }}>{r.who} · {productOf(c, r.product)?.name}</p>
             </article>
           ))}
         </div>

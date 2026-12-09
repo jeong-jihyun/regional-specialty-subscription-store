@@ -1,5 +1,5 @@
-// 산지한입 샘플 카탈로그 (예시 데이터 — 실제 판매 정보가 아님)
-// 2단계에서 Supabase store_ 테이블로 옮긴다.
+// 산지한입 카탈로그 타입·계산 함수. 아래 배열은 DB(store_ 테이블) 첫 입력값이자 DB를 못 읽을 때의 예비 데이터.
+// 실제 화면은 lib/data.ts getCatalog()로 DB에서 읽는다. (예시 데이터 — 실제 판매 정보가 아님)
 
 export type Cycle = "weekly" | "biweekly" | "monthly";
 
@@ -37,7 +37,10 @@ export type Product = {
   storage: string;
   allergy: string;
   popular?: boolean;
+  stock?: number;
 };
+
+export type Catalog = { regions: Region[]; categories: Category[]; producers: Producer[]; products: Product[]; source: "db" | "fallback" };
 
 export const REGIONS: Region[] = [
   { id: "jeju", name: "제주", en: "JEJU" },
@@ -80,10 +83,10 @@ export const PRODUCTS: Product[] = [
   { id: "gn-maesil", name: "하동 매실청", regionId: "gyeongnam", categoryId: "processed", producerId: "pr-gn-1", emoji: "🫙", tone: "green", weight: "1L", price: 18000, shippingFee: 3000, cycles: ["monthly"], seasonMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], summary: "1년 숙성한 청매실 원액", storage: "개봉 후 냉장 보관", allergy: "해당 없음" },
 ];
 
-export const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
-export const categoryOf = (id: string) => CATEGORIES.find((c) => c.id === id)!;
-export const producerOf = (id: string) => PRODUCERS.find((p) => p.id === id)!;
-export const productOf = (id: string) => PRODUCTS.find((p) => p.id === id);
+export const regionOf = (c: Catalog, id: string) => c.regions.find((r) => r.id === id) ?? { id, name: id, en: id.toUpperCase() };
+export const categoryOf = (c: Catalog, id: string) => c.categories.find((x) => x.id === id) ?? { id, name: id };
+export const producerOf = (c: Catalog, id: string) => c.producers.find((p) => p.id === id) ?? { id, name: "", regionId: "", place: "", story: "", since: 0 };
+export const productOf = (c: Catalog, id: string) => c.products.find((p) => p.id === id);
 
 export const won = (n: number) => n.toLocaleString("ko-KR") + "원";
 
@@ -100,7 +103,8 @@ export type Filter = {
   sort?: "popular" | "priceAsc" | "priceDesc";
 };
 
-export function filterProducts(list: Product[], f: Filter, month: number) {
+export function filterProducts(c: Catalog, f: Filter, month: number) {
+  const list = c.products;
   const q = (f.q ?? "").trim().toLowerCase();
   const out = list.filter((p) => {
     if (f.regionId && p.regionId !== f.regionId) return false;
@@ -108,7 +112,7 @@ export function filterProducts(list: Product[], f: Filter, month: number) {
     if (f.maxPrice && p.price > f.maxPrice) return false;
     if (f.seasonOnly && !inSeason(p, month)) return false;
     if (q) {
-      const hay = [p.name, regionOf(p.regionId).name, categoryOf(p.categoryId).name, producerOf(p.producerId).name].join(" ").toLowerCase();
+      const hay = [p.name, regionOf(c, p.regionId).name, categoryOf(c, p.categoryId).name, producerOf(c, p.producerId).name].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
