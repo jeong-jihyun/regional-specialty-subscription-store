@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { TabBar, TopBar } from "@/components/Nav";
+
+export const metadata: Metadata = {
+  title: "산지한입 | 지역 특산물 정기배송",
+  description: "산지에서 바로 보내는 제철 특산물 정기구독",
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#24513d" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <head>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+      </head>
+      <body>
+        <div className="app">
+          <TopBar />
+          {children}
+          <TabBar />
+        </div>
+      </body>
+    </html>
+  );
+}

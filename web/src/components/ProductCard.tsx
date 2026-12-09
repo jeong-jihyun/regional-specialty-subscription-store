@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { CYCLE_LABEL, Product, regionOf, won, inSeason } from "@/lib/catalog";
+
+export default function ProductCard({ p, month }: { p: Product; month: number }) {
+  const r = regionOf(p.regionId);
+  const season = inSeason(p, month) && p.seasonMonths.length < 12;
+  return (
+    <Link href={`/products/${p.id}`} className="card pCard" data-testid="product-card">
+      <div className={`pPhoto tone-${p.tone}`}>
+        <span role="img" aria-label={p.name}>{p.emoji}</span>
+        {season && <span className="pBadge">지금 제철</span>}
+      </div>
+      <div className="pInfo">
+        <span className="pTag">{r.en} · {r.name}</span>
+        <span className="pName">{p.name}</span>
+        <span className="pDesc">{p.weight}</span>
+        <span className="pPrice num">{won(p.price)} <small>/ 1회</small></span>
+        <span className="pShip">{p.cycles.map((c) => CYCLE_LABEL[c]).join(" · ")} · 배송비 {p.shippingFee ? won(p.shippingFee) : "조건부 무료"}</span>
+      </div>
+    </Link>
+  );
+}
