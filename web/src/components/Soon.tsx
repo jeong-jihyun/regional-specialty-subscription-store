@@ -1,15 +1,20 @@
 import Link from "next/link";
-export default function Soon({ title, sub, emoji, stage }: { title: string; sub: string; emoji: string; stage: string }) {
+import Icon, { IconName } from "./Icon";
+
+export default function Soon({ title, sub, icon, stage, items }: { title: string; sub: string; icon: IconName; stage: string; items: string[] }) {
   return (
     <main className="page">
       <h1 className="title">{title}</h1>
       <p className="sub">{sub}</p>
-      <div className="card soon section">
-        <div className="em" aria-hidden>{emoji}</div>
-        <p style={{ marginTop: 8 }}>이 화면은 다음 단계에서 열립니다.</p>
+      <section className="card soon section">
+        <span className="soonIcon"><Icon name={icon} size={28} /></span>
+        <h2 className="soonTitle">곧 열리는 화면이에요</h2>
         <span className="stageTag">{stage}</span>
-        <div style={{ marginTop: 16 }}><Link href="/browse" className="btn btnSecondary">상품 둘러보기</Link></div>
-      </div>
+        <ul className="soonList">
+          {items.map((t) => <li key={t}><Icon name="check" size={16} />{t}</li>)}
+        </ul>
+        <Link href="/browse" className="btn btnSecondary btnBlock">제철 상품 둘러보기</Link>
+      </section>
     </main>
   );
 }

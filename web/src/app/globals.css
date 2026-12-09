@@ -144,8 +144,12 @@ input, select { font: inherit; color: inherit; }
 .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
 .empty b { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
 .notice { margin-top: 20px; font-size: 12px; line-height: 18px; color: var(--muted); background: #eff1ea; border-radius: 12px; padding: 12px 14px; }
-.soon { padding: 24px 20px; text-align: center; }
-.soon .em { font-size: 44px; }
+.soon { padding: 28px 20px 20px; text-align: center; }
+.soonIcon { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--tint-green); color: var(--forest); }
+.soonTitle { font-size: 18px; line-height: 26px; font-weight: 700; margin-top: 14px; }
+.soonList { list-style: none; text-align: left; margin: 20px auto; max-width: 340px; display: grid; gap: 10px; }
+.soonList li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.soonList li svg { color: var(--forest); flex: 0 0 auto; }
 .stageTag { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--warning); background: #fbf1e1; border-radius: 999px; padding: 3px 10px; }
 
 /* 태블릿 2열 → 데스크톱 컨테이너 */
