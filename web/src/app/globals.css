@@ -207,3 +207,8 @@ input, select { font: inherit; color: inherit; }
 .heroPhoto > :not(.heroBg) { position: relative; z-index: 1; }
 .heroPhoto { min-height: 260px; }
 @media (max-width: 767px) { .heroBg::after { background: linear-gradient(180deg, rgba(247,247,242,.9) 0%, rgba(247,247,242,.7) 55%, rgba(247,247,242,.15) 100%); } }
+.heroBg .cover { object-position: 70% center; }
+@media (min-width: 768px) {
+  .detailStory { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: center; }
+  .detailStory .storyPhoto { margin: -16px 0 -16px -16px; border-radius: var(--r-card) 0 0 var(--r-card); height: calc(100% + 32px); aspect-ratio: auto; min-height: 200px; }
+}

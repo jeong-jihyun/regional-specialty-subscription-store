@@ -62,12 +62,14 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
       <section className="section">
         <div className="sectionHead"><h2>생산자</h2></div>
-        <article className="card story">
+        <article className="card story detailStory">
           {photoOf(pr.id) && <div className="storyPhoto"><Photo k={pr.id} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 50vw, 100vw" /></div>}
+          <div>
           <span className="storyBadge">✓ 산지 확인 · {r.name}</span>
           <h3 style={{ fontSize: 16, marginTop: 10 }}>{pr.name}</h3>
           <p className="caption" style={{ marginTop: 6 }}>{pr.story}</p>
           <p className="caption" style={{ marginTop: 6 }}>{pr.since}년부터 · {pr.place}</p>
+          </div>
         </article>
       </section>
 

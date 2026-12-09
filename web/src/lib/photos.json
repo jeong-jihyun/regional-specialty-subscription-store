@@ -1,1 +1,21 @@
-{}
+{
+  "cn-gamtae": "/images/cn-gamtae.webp",
+  "cn-oyster": "/images/cn-oyster.webp",
+  "gb-apple-juice": "/images/gb-apple-juice.webp",
+  "gb-apple": "/images/gb-apple.webp",
+  "gn-maesil": "/images/gn-maesil.webp",
+  "gn-tea": "/images/gn-tea.webp",
+  "gw-greens": "/images/gw-greens.webp",
+  "gw-potato-corn": "/images/gw-potato-corn.webp",
+  "hero": "/images/hero.webp",
+  "jeju-gamgyul": "/images/jeju-gamgyul.webp",
+  "jeju-hallabong": "/images/jeju-hallabong.webp",
+  "jn-grain-mix": "/images/jn-grain-mix.webp",
+  "jn-rice": "/images/jn-rice.webp",
+  "pr-cn-1": "/images/pr-cn-1.webp",
+  "pr-gb-1": "/images/pr-gb-1.webp",
+  "pr-gn-1": "/images/pr-gn-1.webp",
+  "pr-gw-1": "/images/pr-gw-1.webp",
+  "pr-jeju-1": "/images/pr-jeju-1.webp",
+  "pr-jn-1": "/images/pr-jn-1.webp"
+}
