@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import Photo, { photoOf } from "@/components/Photo";
 import { producerOf, PRODUCERS, PRODUCTS, REGIONS, inSeason, regionOf, won, productOf, CYCLE_LABEL } from "@/lib/catalog";
 import { kstMonth } from "@/lib/time";
 
@@ -18,12 +19,13 @@ export default function Home() {
   const pick = seasonal[0] ?? popular[0];
   return (
     <main className="page">
-      <section className="hero" aria-labelledby="hero-title">
+      <section className={`hero${photoOf("hero") ? " heroPhoto" : ""}`} aria-labelledby="hero-title">
+        {photoOf("hero") && <div className="heroBg"><Photo k="hero" emoji="" alt="" className="cover" sizes="(min-width:1024px) 1040px, 100vw" priority /></div>}
         <p className="heroKicker">{month}월 · LOCAL PICK</p>
         <h1 id="hero-title" className="heroTitle">이번 달 산지에서<br />가장 맛있는 것</h1>
         <p className="heroText">{pick.name}, {producerOf(pick.producerId).place}에서 바로 보내드려요.</p>
         <div className="heroCta"><Link href={`/products/${pick.id}`} className="btn btnPrimary">이번 달 박스 보기</Link></div>
-        <span className="heroEmoji" aria-hidden>{pick.emoji}</span>
+        {!photoOf("hero") && <span className="heroEmoji" aria-hidden>{pick.emoji}</span>}
       </section>
 
       <section className="section" aria-labelledby="regions-title">
@@ -49,7 +51,7 @@ export default function Home() {
           <div style={{ display: "grid", gap: 10 }}>
             {popular.map((p) => (
               <Link key={p.id} href={`/products/${p.id}`} className="card boxRow">
-                <span className={`boxEmoji tone-${p.tone}`} aria-hidden>{p.emoji}</span>
+                <span className={`boxEmoji tone-${p.tone}`} aria-hidden><Photo k={p.id} emoji={p.emoji} alt="" className="cover" sizes="56px" /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ display: "block" }}>{p.name}</b>
                   <span className="caption">{p.cycles.map((c) => CYCLE_LABEL[c]).join(" · ")} · {p.weight}</span>
@@ -65,6 +67,7 @@ export default function Home() {
           <div className="hscroll">
             {PRODUCERS.slice(0, 3).map((pr) => (
               <article key={pr.id} className="card story">
+                {photoOf(pr.id) && <div className="storyPhoto"><Photo k={pr.id} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 33vw, 80vw" /></div>}
                 <span className="storyBadge">✓ 산지 확인 · {pr.place}</span>
                 <h3 style={{ fontSize: 16, marginTop: 10 }}>{pr.name}</h3>
                 <p className="caption" style={{ marginTop: 6 }}>{pr.story}</p>

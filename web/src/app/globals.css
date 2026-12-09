@@ -192,7 +192,18 @@ input, select { font: inherit; color: inherit; }
 .detail { padding-bottom: calc(var(--tab-h) + 120px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) {
   .detailGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-  .detailPhoto { position: sticky; top: 90px; font-size: 180px; }
+  .detailPhoto { font-size: 180px; }
   .ctaBar { position: static; background: none; padding: 16px 0 0; }
   .detail { padding-bottom: 64px; }
 }
+
+/* 사진 */
+.cover { object-fit: cover; }
+.pPhoto, .detailPhoto, .boxEmoji { position: relative; overflow: hidden; }
+.photoNote { position: absolute; right: 10px; bottom: 10px; font-size: 10px; line-height: 14px; color: #fff; background: rgba(23,59,43,.55); padding: 2px 7px; border-radius: 999px; }
+.storyPhoto { position: relative; aspect-ratio: 3/2; margin: -16px -16px 12px; border-radius: var(--r-card) var(--r-card) 0 0; overflow: hidden; }
+.heroBg { position: absolute; inset: 0; }
+.heroBg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247,247,242,.94) 0%, rgba(247,247,242,.75) 45%, rgba(247,247,242,0) 75%); }
+.heroPhoto > :not(.heroBg) { position: relative; z-index: 1; }
+.heroPhoto { min-height: 260px; }
+@media (max-width: 767px) { .heroBg::after { background: linear-gradient(180deg, rgba(247,247,242,.9) 0%, rgba(247,247,242,.7) 55%, rgba(247,247,242,.15) 100%); } }

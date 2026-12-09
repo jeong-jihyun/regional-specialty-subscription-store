@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Photo from "./Photo";
 import { CYCLE_LABEL, Product, regionOf, won, inSeason } from "@/lib/catalog";
 
 export default function ProductCard({ p, month }: { p: Product; month: number }) {
@@ -7,7 +8,7 @@ export default function ProductCard({ p, month }: { p: Product; month: number })
   return (
     <Link href={`/products/${p.id}`} className="card pCard" data-testid="product-card">
       <div className={`pPhoto tone-${p.tone}`}>
-        <span role="img" aria-label={p.name}>{p.emoji}</span>
+        <Photo k={p.id} emoji={p.emoji} alt={p.name} className="cover" sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" />
         {season && <span className="pBadge">지금 제철</span>}
       </div>
       <div className="pInfo">

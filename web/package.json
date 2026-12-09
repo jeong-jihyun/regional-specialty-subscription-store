@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/photos.mjs",
+    "predev": "node scripts/photos.mjs"
   },
   "dependencies": {
     "react": "19.1.0",

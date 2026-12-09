@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PRODUCTS, categoryOf, producerOf, productOf, regionOf, won, inSeason } from "@/lib/catalog";
 import { kstMonth } from "@/lib/time";
 import Icon from "@/components/Icon";
+import Photo, { photoOf } from "@/components/Photo";
 import CyclePicker from "./CyclePicker";
 import ProductCard from "@/components/ProductCard";
 
@@ -28,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <Link href="/browse" className="btn btnGhost backLink"><Icon name="back" size={18} />목록</Link>
       <div className="detailGrid">
         <div className={`detailPhoto tone-${p.tone}`}>
-          <span role="img" aria-label={p.name}>{p.emoji}</span>
+          <Photo k={p.id} emoji={p.emoji} alt={`${p.name} — ${p.weight}`} className="cover" sizes="(min-width:1024px) 50vw, 100vw" showNote priority />
           {inSeason(p, month) && p.seasonMonths.length < 12 && <span className="pBadge">지금 제철</span>}
         </div>
 
@@ -62,6 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <section className="section">
         <div className="sectionHead"><h2>생산자</h2></div>
         <article className="card story">
+          {photoOf(pr.id) && <div className="storyPhoto"><Photo k={pr.id} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 50vw, 100vw" /></div>}
           <span className="storyBadge">✓ 산지 확인 · {r.name}</span>
           <h3 style={{ fontSize: 16, marginTop: 10 }}>{pr.name}</h3>
           <p className="caption" style={{ marginTop: 6 }}>{pr.story}</p>
