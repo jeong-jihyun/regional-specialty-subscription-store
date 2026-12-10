@@ -9,7 +9,7 @@ import { type CartLine, type ProductLite, cartTotals, loadCart, oneTimeShipDate,
 import type { Address } from "@/app/my/My";
 import Icon from "@/components/Icon";
 
-export default function Checkout({ products }: { products: Record<string, ProductLite> }) {
+export default function Checkout({ products, buy }: { products: Record<string, ProductLite>; buy?: string }) {
   const user = useUser();
   const [lines, setLines] = useState<CartLine[] | null>(null);
   const [addrs, setAddrs] = useState<Address[] | null>(null);
@@ -23,11 +23,13 @@ export default function Checkout({ products }: { products: Record<string, Produc
 
   useEffect(() => {
     if (!user) return;
-    loadCart(user).then((l) => setLines(l.filter((x) => products[x.product_id])));
+    // 바로 구매: 그 상품 1개만 (장바구니는 그대로)
+    if (buy) setLines([{ product_id: buy, qty: 1 }]);
+    else loadCart(user).then((l) => setLines(l.filter((x) => products[x.product_id])));
     supabaseBrowser().from("store_addresses").select("*").order("is_default", { ascending: false }).order("created_at").then(({ data }) => {
       const list = (data ?? []) as Address[]; setAddrs(list); setAddrId(list[0]?.id ?? "");
     });
-  }, [user, products]);
+  }, [user, products, buy]);
   const t = useMemo(() => cartTotals(lines ?? [], products), [lines, products]);
 
   async function submit() {
@@ -45,7 +47,7 @@ export default function Checkout({ products }: { products: Record<string, Produc
   if (!user) return (
     <main className="page"><section className="card soon section">
       <h1 className="soonTitle">로그인이 필요해요</h1>
-      <Link href="/login?next=/checkout" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link>
+      <Link href={`/login?next=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`} className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link>
     </section></main>
   );
   if (done) return (
@@ -69,14 +71,14 @@ export default function Checkout({ products }: { products: Record<string, Produc
 
   return (
     <main className="page detail">
-      <Link href="/cart" className="btn btnGhost backLink"><Icon name="back" size={18} />장바구니</Link>
+      <Link href={buy ? `/products/${buy}` : "/cart"} className="btn btnGhost backLink"><Icon name="back" size={18} />{buy ? "상품으로" : "장바구니"}</Link>
       <h1 className="title">주문하기</h1>
       <div className="subGrid section">
         <div className="subMain">
           <section aria-labelledby="ad-title">
-            <div className="sectionHead"><h2 id="ad-title">배송지</h2><Link href="/my/address?back=%2Fcheckout">+ 새 배송지</Link></div>
+            <div className="sectionHead"><h2 id="ad-title">배송지</h2><Link href={`/my/address?back=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`}>+ 새 배송지</Link></div>
             {addrs === null ? <div className="skeleton" style={{ height: 100 }} /> : addrs.length === 0 ? (
-              <div className="card empty"><b>등록된 배송지가 없어요</b><div style={{ marginTop: 12 }}><Link href="/my/address?back=%2Fcheckout" className="btn btnPrimary">배송지 등록</Link></div></div>
+              <div className="card empty"><b>등록된 배송지가 없어요</b><div style={{ marginTop: 12 }}><Link href={`/my/address?back=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`} className="btn btnPrimary">배송지 등록</Link></div></div>
             ) : (
               <div role="radiogroup" aria-labelledby="ad-title" style={{ display: "grid", gap: 8 }}>
                 {addrs.map((a) => (
