@@ -218,7 +218,6 @@ input, select { font: inherit; color: inherit; }
 }
 
 /* 폼·로그인·마이 */
-.narrow { max-width: 480px; }
 .formCard { padding: 20px 16px; }
 .field { display: grid; gap: 6px; margin-bottom: 14px; }
 .label { font-size: 13px; font-weight: 600; color: #3d463c; }
@@ -264,14 +263,11 @@ select.input { appearance: auto; }
 @keyframes sk { to { background-position: -200% 0; } }
 
 /* 폼 화면 반응형: 폰 1열 → 태블릿·PC 2열 */
-.formPage { max-width: 560px; }
 .addrRow { display: grid; gap: 8px; margin-top: 8px; }
 .formActions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 8px; }
 .toggleField { align-content: end; }
-.loginPage { max-width: 480px; }
 .loginVisual { display: none; }
 @media (min-width: 768px) {
-  .formPage { max-width: 760px; }
   .formGrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
   .formGrid .span2 { grid-column: 1 / -1; }
   .formCard { padding: 28px; }
@@ -280,7 +276,6 @@ select.input { appearance: auto; }
   .toggleField { align-self: end; display: flex; align-items: center; min-height: 48px; margin-bottom: 14px; }
   .formActions { display: flex; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 20px; }
   .formActions .btn { min-width: 140px; }
-  .loginPage { max-width: 960px; }
   .loginSplit { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: stretch; margin-top: 16px; }
   .loginVisual { display: block; position: relative; border-radius: 24px; overflow: hidden; min-height: 520px; background: var(--tint-green); }
   .loginVisual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23,59,43,0) 40%, rgba(23,59,43,.75) 100%); }
@@ -289,4 +284,12 @@ select.input { appearance: auto; }
   .loginVisualText b { font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: -0.5px; }
   .loginVisualText p { margin-top: 8px; opacity: .9; }
   .loginBody { align-self: center; }
+}
+
+/* 화면 폭 통일: 모든 화면이 상단 메뉴와 같은 폭(--content) 사용. PC에서 2열로 채움 */
+@media (min-width: 1024px) {
+  .myGrid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+  .myGrid > * { margin-top: 0 !important; }
+  .myGrid .myAside { display: grid; gap: 12px; position: sticky; top: 90px; }
+  .myGrid .myMain .section:first-child { margin-top: 0; }
 }

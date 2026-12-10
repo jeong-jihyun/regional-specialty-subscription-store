@@ -75,8 +75,11 @@ export default function My() {
   return (
     <main className="page">
       <h1 className="title">마이</h1>
+      <p className="sub">내 정보와 배송지를 관리합니다.</p>
 
-      <section className="card profileCard section">
+      <div className="myGrid section">
+      <div className="myAside">
+      <section className="card profileCard">
         <span className="avatar" aria-hidden><Icon name="user" size={26} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <b className="profileName">{display}님</b>
@@ -99,6 +102,16 @@ export default function My() {
         </section>
       )}
 
+      <section className="section card menuList" aria-label="메뉴">
+        <Link href="/subscriptions"><span>구독 관리</span><Icon name="back" size={16} /></Link>
+        <span className="disabled"><span>주문 내역</span><small>5단계</small></span>
+        <span className="disabled"><span>문의 · 리뷰</span><small>6단계</small></span>
+        <span className="disabled"><span>약관 · 개인정보 처리방침</span><small>8단계</small></span>
+      </section>
+      <button className="btn btnGhost btnBlock" onClick={logout}>로그아웃</button>
+      </div>
+
+      <div className="myMain">
       <section className="section" aria-labelledby="addr-title">
         <div className="sectionHead"><h2 id="addr-title">배송지</h2><Link href="/my/address">+ 새 배송지</Link></div>
         {addrs === null ? <div className="skeleton" style={{ height: 110 }} /> : addrs.length === 0 ? (
@@ -125,14 +138,9 @@ export default function My() {
         )}
       </section>
 
-      <section className="section card menuList" aria-label="메뉴">
-        <Link href="/subscriptions"><span>구독 관리</span><Icon name="back" size={16} /></Link>
-        <span className="disabled"><span>주문 내역</span><small>5단계</small></span>
-        <span className="disabled"><span>문의 · 리뷰</span><small>6단계</small></span>
-        <span className="disabled"><span>약관 · 개인정보 처리방침</span><small>8단계</small></span>
-      </section>
+      </div>
+      </div>
 
-      <button className="btn btnGhost btnBlock" style={{ marginTop: 16 }} onClick={logout}>로그아웃</button>
       {err && <p className="errText" role="alert">{err}</p>}
       {msg && <div className="toast" role="status">{msg}</div>}
     </main>
