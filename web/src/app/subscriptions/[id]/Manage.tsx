@@ -22,6 +22,7 @@ const EVENT: Record<string, (d: SubEvent["detail"]) => string> = {
   pause: (d) => `${d.weeks}주 일시정지 · ${kDate(String(d.resume_ship), false)} 배송부터 재개`,
   resume: (d) => d.auto ? "일시정지 기간이 끝나 자동 재개" : `재개 · ${kDate(String(d.next), false)} 배송부터`,
   cancel: (d) => `해지 (${d.reason})`,
+  address: (d) => d.scope === "once" ? `${kDate(String(d.ship), false)} 회차만 배송지 '${d.label}' 주소로 변경` : `배송지를 '${d.label}' 주소로 변경`,
   cancel_scheduled: (d) => `${kDate(String(d.last_ship), false)} 배송 후 해지 예정 (${d.reason})`,
 };
 

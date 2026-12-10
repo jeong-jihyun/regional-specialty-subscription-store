@@ -71,7 +71,10 @@ export type Sub = {
   status: "active" | "paused" | "canceled"; paused_until: string | null; cancel_at: string | null; canceled_at: string | null;
   pending_cycle: Cycle | null; pending_qty: number | null; pending_from: string | null;
   address: { label: string; recipient: string; phone?: string; zip?: string; addr1?: string; addr2?: string };
+  next_address?: { label: string; recipient: string; addr1?: string } | null; next_address_for?: string | null;
 };
+/** 그 출고일에 쓰일 배송지 (이번 회차만 바꾼 경우 반영) */
+export const addressFor = (s: Sub, ship: string) => (s.next_address && s.next_address_for === ship ? s.next_address : s.address);
 /** 화면에 보일 상태 한 줄 */
 export function statusOf(s: Sub) {
   if (s.status === "canceled") return { label: "해지", tone: "" };

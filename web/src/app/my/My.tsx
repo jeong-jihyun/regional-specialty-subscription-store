@@ -104,7 +104,8 @@ export default function My() {
 
       <section className="section card menuList" aria-label="메뉴">
         <Link href="/subscriptions"><span>구독 관리</span><Icon name="back" size={16} /></Link>
-        <span className="disabled"><span>주문 내역</span><small>5단계</small></span>
+        <Link href="/orders"><span>주문 내역</span><Icon name="back" size={16} /></Link>
+        <Link href="/deliveries"><span>배송 일정</span><Icon name="back" size={16} /></Link>
         <span className="disabled"><span>문의 · 리뷰</span><small>6단계</small></span>
         <span className="disabled"><span>약관 · 개인정보 처리방침</span><small>8단계</small></span>
       </section>

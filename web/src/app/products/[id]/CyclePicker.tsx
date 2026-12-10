@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CYCLE_LABEL, Cycle, Product, won } from "@/lib/catalog";
+import { addToCart } from "@/lib/shop";
+import { useUser } from "@/lib/useUser";
 
 type Choice = Cycle | "once";
 
@@ -9,6 +11,9 @@ export default function CyclePicker({ p }: { p: Product }) {
   const [c, setC] = useState<Choice>(p.cycles[0]);
   const [msg, setMsg] = useState("");
   const router = useRouter();
+  const user = useUser();
+  const [busy, setBusy] = useState(false);
+  async function buyOnce() { setBusy(true); await addToCart(user, p.id, 1); setBusy(false); router.push("/cart"); }
   const once = c === "once";
   const ship = once ? (p.shippingFee || 3000) : p.shippingFee;
   const options: { v: Choice; t: string; d: string }[] = [
@@ -36,8 +41,8 @@ export default function CyclePicker({ p }: { p: Product }) {
 
       <div className="ctaBar">
         <div className="ctaInner">
-          <button className="btn btnPrimary btnBlock" onClick={() => once ? setMsg("장바구니·1회 구매는 5단계에서 열립니다.") : router.push(`/subscribe/${p.id}?cycle=${c}`)}>
-            {once ? "1회 구매하기" : "정기구독 시작"} · {won(p.price + ship)}
+          <button className="btn btnPrimary btnBlock" disabled={busy || user === undefined} onClick={() => once ? buyOnce() : router.push(`/subscribe/${p.id}?cycle=${c}`)}>
+            {once ? "장바구니에 담기" : "정기구독 시작"} · {won(p.price + ship)}
           </button>
           {msg && <p className="caption" role="status" style={{ textAlign: "center", marginTop: 6 }}>{msg}</p>}
         </div>
