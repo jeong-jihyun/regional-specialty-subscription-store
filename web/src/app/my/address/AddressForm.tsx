@@ -17,7 +17,8 @@ const MEMOS = ["", "문 앞에 놓아 주세요", "경비실에 맡겨 주세요
 export default function AddressForm() {
   const sp = useSearchParams();
   const id = sp.get("id");
-  const back = sp.get("back") || "/my";
+  const raw = sp.get("back") || "";
+  const back = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/my"; // 다른 사이트로 보내지 않음
   const router = useRouter();
   const user = useUser();
   const [f, setF] = useState({ label: "집", recipient: "", phone: "", zip: "", addr1: "", addr2: "", memo: "", is_default: false });

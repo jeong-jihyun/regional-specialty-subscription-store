@@ -293,3 +293,65 @@ select.input { appearance: auto; }
   .myGrid .myAside { display: grid; gap: 12px; position: sticky; top: 90px; }
   .myGrid .myMain .section:first-child { margin-top: 0; }
 }
+
+/* ── 3단계: 구독 신청 ── */
+.steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); text-align: center; min-width: 0; }
+.steps li::before { content: ""; display: block; width: 100%; height: 3px; border-radius: 2px; background: var(--border); }
+.steps li.done::before, .steps li[aria-current="step"]::before { background: var(--forest); }
+.stepNo { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); font-weight: 700; }
+.steps li[aria-current="step"] { color: var(--forest); font-weight: 700; }
+.steps li[aria-current="step"] .stepNo, .steps li.done .stepNo { background: var(--forest); border-color: var(--forest); color: #fff; }
+.stepT { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subGrid { display: grid; gap: 16px; }
+.subMain, .subAside { min-width: 0; }
+.qty { display: flex; align-items: center; justify-content: space-between; padding: 6px; max-width: 220px; }
+.qty b { font-size: 18px; }
+.qty .iconBtn { font-size: 22px; }
+.qty .iconBtn:disabled, .calHead .iconBtn:disabled { opacity: .35; cursor: default; }
+.cal { padding: 12px; }
+.calHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.flipX svg { transform: scaleX(-1); }
+.calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calDow { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+.calDay { height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text); }
+.calDay:not(:disabled):hover { background: var(--tint-green); }
+.calDay:disabled { color: #c2c7bf; font-weight: 400; cursor: default; }
+.calDay[aria-pressed="true"] { background: var(--forest); color: #fff; }
+.switchRow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+.switchRow > span { flex: 1; min-width: 0; }
+.switchRow input { appearance: none; flex: 0 0 auto; width: 44px; height: 26px; border-radius: 13px; background: #d4d8cf; position: relative; cursor: pointer; transition: background .15s; }
+.switchRow input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switchRow input:checked { background: var(--error); }
+.switchRow input:checked::after { left: 21px; }
+.okText { display: flex; align-items: center; gap: 6px; color: var(--forest); font-size: 13px; margin-top: 8px; font-weight: 600; }
+.agreeList { padding: 6px 16px; }
+.agreeList label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; line-height: 20px; cursor: pointer; }
+.agreeList label:first-child { border-top: 0; }
+.agreeList input { width: 20px; height: 20px; margin-top: 0; flex: 0 0 auto; accent-color: var(--forest); }
+.ruleList { margin-top: 12px; padding-left: 18px; display: grid; gap: 4px; }
+.summary { overflow: hidden; }
+.sumHead { display: flex; gap: 12px; align-items: center; padding: 14px 16px; }
+.sumPhoto { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex: 0 0 auto; display: grid; place-items: center; font-size: 28px; position: relative; }
+.sumList { border-top: 1px solid var(--border); }
+.sumList b { min-width: 0; }
+.summary .priceBox { border-top: 1px solid var(--border); }
+.subCta { display: flex; gap: 8px; }
+.subCta .btnPrimary { flex: 1; }
+.doneCard { text-align: center; padding: 28px 16px; display: grid; justify-items: center; gap: 4px; }
+.subList { display: grid; gap: 12px; }
+.subCard .sumList { padding: 4px 16px; }
+@media (min-width: 768px) {
+  .steps li { flex-direction: row; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+  .steps li::before { flex: 0 0 100%; }
+  .subList { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+  .subGrid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
+  .subAside { position: sticky; top: 88px; }
+  .subCta { justify-content: flex-end; }
+  .subCta .btn { min-width: 160px; flex: 0 0 auto; }
+  .subList { grid-template-columns: 1fr 1fr 1fr; }
+}
+.ctaErr { max-width: var(--content); margin: 0 auto 8px; background: #fdf1f0; border-radius: 10px; padding: 8px 12px; }
+@media (min-width: 1024px) { .ctaErr { text-align: right; background: none; padding: 0; } }
