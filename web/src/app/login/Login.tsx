@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useUser } from "@/lib/useUser";
+import Image from "next/image";
+import { photoOf } from "@/components/Photo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/my");
@@ -53,7 +55,16 @@ export default function Login() {
   }
 
   return (
-    <main className="page narrow">
+    <main className="page loginPage">
+      <div className="loginSplit">
+      <aside className="loginVisual" aria-hidden>
+        {photoOf("hero") && <Image src={photoOf("hero")} alt="" fill sizes="520px" className="cover" />}
+        <div className="loginVisualText">
+          <b>산지에서 바로,<br />제철 그대로</b>
+          <p>매주·격주·매월, 원하는 주기로 받아 보세요.</p>
+        </div>
+      </aside>
+      <div className="loginBody">
       <h1 className="title">로그인</h1>
       <p className="sub">구독·주문·배송지를 관리하려면 로그인이 필요해요.</p>
 
@@ -92,6 +103,8 @@ export default function Login() {
         </button>
       </section>
       <p className="notice">로그인 시 이메일(또는 카카오 닉네임)만 저장하며, 결제 정보(카드번호)는 저장하지 않습니다.</p>
+      </div>
+      </div>
     </main>
   );
 }

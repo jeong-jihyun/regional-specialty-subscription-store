@@ -79,37 +79,44 @@ export default function AddressForm() {
   if (!user) return <main className="page narrow"><div className="skeleton" style={{ height: 300 }} /></main>;
 
   return (
-    <main className="page narrow">
+    <main className="page formPage">
       <Script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" strategy="afterInteractive" onReady={() => setScriptOk(true)} />
       <Link href={back} className="btn btnGhost backLink"><Icon name="back" size={18} />마이</Link>
       <h1 className="title">{id ? "배송지 수정" : "새 배송지"}</h1>
 
       <section className="card formCard section">
-        <div className="field"><span className="label">이름표</span>
-          <div className="chips" role="radiogroup" aria-label="배송지 이름표">
-            {LABELS.map((l) => <button key={l} type="button" role="radio" className="chip" aria-checked={f.label === l} onClick={() => set("label")(l)}>{l}</button>)}
-          </div></div>
-        <label className="field"><span className="label">받는 분</span>
-          <input className="input" value={f.recipient} maxLength={20} autoComplete="name" onChange={(e) => set("recipient")(e.target.value)} aria-invalid={!!errs.recipient} />
-          {errs.recipient && <span className="errText">{errs.recipient}</span>}</label>
-        <label className="field"><span className="label">휴대폰</span>
-          <input className="input num" inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" value={f.phone} onChange={(e) => set("phone")(formatPhone(e.target.value))} aria-invalid={!!errs.phone} />
-          {errs.phone && <span className="errText">{errs.phone}</span>}</label>
-        <div className="field"><span className="label">주소</span>
-          <div className="zipRow">
-            <input className="input num" value={f.zip} placeholder="우편번호" readOnly aria-label="우편번호" onClick={() => setFinder(true)} />
-            <button type="button" className="btn btnSecondary" onClick={() => setFinder(true)}>주소 찾기</button>
-          </div>
-          <input className="input" value={f.addr1} placeholder="주소 찾기를 눌러 선택" readOnly aria-label="기본 주소" onClick={() => setFinder(true)} style={{ marginTop: 8 }} aria-invalid={!!errs.zip} />
-          <input ref={addr2Ref} className="input" value={f.addr2} maxLength={60} placeholder="상세 주소 (동·호수)" aria-label="상세 주소" onChange={(e) => set("addr2")(e.target.value)} style={{ marginTop: 8 }} />
-          {errs.zip && <span className="errText">{errs.zip}</span>}</div>
-        <label className="field"><span className="label">배송 요청사항</span>
-          <select className="input" value={f.memo} onChange={(e) => set("memo")(e.target.value)}>
-            {MEMOS.map((m) => <option key={m} value={m}>{m || "선택 안 함"}</option>)}
-          </select></label>
-        <label className="toggle"><input type="checkbox" checked={f.is_default} onChange={(e) => set("is_default")(e.target.checked)} />기본 배송지로 설정</label>
+        <div className="formGrid">
+          <div className="field span2"><span className="label">이름표</span>
+            <div className="chips" role="radiogroup" aria-label="배송지 이름표">
+              {LABELS.map((l) => <button key={l} type="button" role="radio" className="chip" aria-checked={f.label === l} onClick={() => set("label")(l)}>{l}</button>)}
+            </div></div>
+          <label className="field"><span className="label">받는 분</span>
+            <input className="input" value={f.recipient} maxLength={20} autoComplete="name" onChange={(e) => set("recipient")(e.target.value)} aria-invalid={!!errs.recipient} />
+            {errs.recipient && <span className="errText">{errs.recipient}</span>}</label>
+          <label className="field"><span className="label">휴대폰</span>
+            <input className="input num" inputMode="tel" autoComplete="tel" placeholder="010-1234-5678" value={f.phone} onChange={(e) => set("phone")(formatPhone(e.target.value))} aria-invalid={!!errs.phone} />
+            {errs.phone && <span className="errText">{errs.phone}</span>}</label>
+          <div className="field span2"><span className="label">주소</span>
+            <div className="zipRow">
+              <input className="input num" value={f.zip} placeholder="우편번호" readOnly aria-label="우편번호" onClick={() => setFinder(true)} />
+              <button type="button" className="btn btnSecondary" onClick={() => setFinder(true)}>주소 찾기</button>
+            </div>
+            <div className="addrRow">
+              <input className="input" value={f.addr1} placeholder="주소 찾기를 눌러 선택" readOnly aria-label="기본 주소" onClick={() => setFinder(true)} aria-invalid={!!errs.zip} />
+              <input ref={addr2Ref} className="input" value={f.addr2} maxLength={60} placeholder="상세 주소 (동·호수)" aria-label="상세 주소" onChange={(e) => set("addr2")(e.target.value)} />
+            </div>
+            {errs.zip && <span className="errText">{errs.zip}</span>}</div>
+          <label className="field"><span className="label">배송 요청사항</span>
+            <select className="input" value={f.memo} onChange={(e) => set("memo")(e.target.value)}>
+              {MEMOS.map((m) => <option key={m} value={m}>{m || "선택 안 함"}</option>)}
+            </select></label>
+          <div className="field toggleField"><label className="toggle"><input type="checkbox" checked={f.is_default} onChange={(e) => set("is_default")(e.target.checked)} />기본 배송지로 설정</label></div>
+        </div>
         {errs.form && <p className="errText" role="alert">{errs.form}</p>}
-        <button className="btn btnPrimary btnBlock" style={{ marginTop: 16 }} onClick={save} disabled={busy}>{busy ? "저장 중…" : "저장"}</button>
+        <div className="formActions">
+          <Link href={back} className="btn btnSecondary">취소</Link>
+          <button className="btn btnPrimary" onClick={save} disabled={busy}>{busy ? "저장 중…" : "저장"}</button>
+        </div>
       </section>
 
       {finder && (
