@@ -29,8 +29,8 @@ function addMonth(s: string, anchorDay: number) {
   return fmt(new Date(Date.UTC(y, m, Math.min(anchorDay, last))));
 }
 
-export function shipDates(start: string, cycle: Cycle, count: number) {
-  const out: string[] = []; let d = start; const day = toUTC(start).getUTCDate();
+export function shipDates(start: string, cycle: Cycle, count: number, anchor?: number) {
+  const out: string[] = []; let d = start; const day = anchor ?? toUTC(start).getUTCDate();
   for (let i = 0; i < count; i++) { out.push(d); d = cycle === "monthly" ? addMonth(d, day) : addDays(d, cycle === "weekly" ? 7 : 14); }
   return out;
 }
@@ -60,4 +60,22 @@ const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 /** 12월 15일 (화) */
 export function kDate(s: string, withDow = true) {
   const d = toUTC(s); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일${withDow ? ` (${DOW[d.getUTCDay()]})` : ""}`;
+}
+
+export const PAUSE_WEEKS = [2, 4, 8] as const;
+export const CANCEL_REASONS = ["양이 많아서 남아요", "가격이 부담돼요", "품질·신선도가 아쉬워요", "배송 일정이 맞지 않아요", "다른 곳에서 사요", "기타"];
+
+export type Sub = {
+  id: string; code: string; product_id: string; product_name: string; cycle: Cycle; qty: number; unit_price: number; shipping_fee: number; amount: number;
+  first_ship: string; next_ship: string; next_charge: string; anchor_day: number | null; pay_method: PayMethod; pay_test_fail: boolean;
+  status: "active" | "paused" | "canceled"; paused_until: string | null; cancel_at: string | null; canceled_at: string | null;
+  pending_cycle: Cycle | null; pending_qty: number | null; pending_from: string | null;
+  address: { label: string; recipient: string; phone?: string; zip?: string; addr1?: string; addr2?: string };
+};
+/** 화면에 보일 상태 한 줄 */
+export function statusOf(s: Sub) {
+  if (s.status === "canceled") return { label: "해지", tone: "" };
+  if (s.cancel_at) return { label: "해지 예정", tone: "pillWarn" };
+  if (s.status === "paused") return { label: "일시정지", tone: "pillWarn" };
+  return { label: "구독 중", tone: "pillGreen" };
 }

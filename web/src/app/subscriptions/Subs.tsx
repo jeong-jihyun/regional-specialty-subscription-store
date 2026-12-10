@@ -1,19 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CYCLE_LABEL, won, type Cycle } from "@/lib/catalog";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { CYCLE_LABEL, won } from "@/lib/catalog";
 import { useUser } from "@/lib/useUser";
-import { PAY_LABEL, type PayMethod, changeDeadline, kDate } from "@/lib/subscription";
+import { PAY_LABEL, type Sub, changeDeadline, kDate, statusOf } from "@/lib/subscription";
+import { loadMySubs } from "@/lib/subsApi";
 import Icon from "@/components/Icon";
 import Photo from "@/components/Photo";
-
-type Sub = {
-  id: string; code: string; product_id: string; product_name: string; cycle: Cycle; qty: number; amount: number;
-  next_ship: string; next_charge: string; pay_method: PayMethod; pay_test_fail: boolean; status: "active" | "paused" | "canceled";
-  address: { label: string; recipient: string };
-};
-const STATUS = { active: "구독 중", paused: "일시정지", canceled: "해지" };
 
 export default function Subs() {
   const user = useUser();
@@ -22,10 +15,7 @@ export default function Subs() {
 
   useEffect(() => {
     if (!user) return;
-    supabaseBrowser().from("store_subscriptions").select("*").order("created_at", { ascending: false }).then(({ data, error }) => {
-      if (error) { setList([]); setErr(error.code === "42P01" || error.code === "PGRST205" ? "구독 기능을 준비 중이에요. (서버 설정 전)" : "구독 목록을 불러오지 못했어요. 새로고침해 주세요."); return; }
-      setList(data as Sub[]);
-    });
+    loadMySubs().then(({ list, error }) => { setList(list); setErr(error); });
   }, [user]);
 
   if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
@@ -41,36 +31,48 @@ export default function Subs() {
     </main>
   );
 
+  const live = list?.filter((s) => s.status !== "canceled") ?? [];
+  const ended = list?.filter((s) => s.status === "canceled") ?? [];
   return (
     <main className="page">
       <h1 className="title">나의 구독</h1>
-      <p className="sub">다음 결제일·출고일을 확인해요. 건너뛰기·변경·해지는 다음 단계(4단계)에서 열려요.</p>
+      <p className="sub">구독을 눌러 건너뛰기·변경·일시정지·해지를 할 수 있어요.</p>
       <section className="section">
-        {list === null ? <div className="skeleton" style={{ height: 160 }} /> : list.length === 0 ? (
-          <div className="card empty"><b>아직 구독이 없어요</b>{err || "제철 상품을 골라 정기배송을 시작해 보세요."}
+        {list === null ? <div className="skeleton" style={{ height: 160 }} /> : live.length === 0 ? (
+          <div className="card empty"><b>{err ? "구독을 불러오지 못했어요" : "구독 중인 상품이 없어요"}</b>{err || "제철 상품을 골라 정기배송을 시작해 보세요."}
             <div style={{ marginTop: 14 }}><Link href="/browse" className="btn btnPrimary">제철 상품 둘러보기</Link></div></div>
-        ) : (
-          <div className="subList">
-            {list.map((s) => (
-              <article key={s.id} className="card subCard">
-                <div className="sumHead">
-                  <div className="sumPhoto tone-green"><Photo k={s.product_id} emoji="" alt="" className="cover" sizes="64px" /></div>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div className="rowBetween"><b className="ellipsis">{s.product_name}</b><span className={`pill ${s.status === "active" ? "pillGreen" : ""}`}>{STATUS[s.status]}</span></div>
-                    <span className="caption">{CYCLE_LABEL[s.cycle]} · {s.qty}개 · <span className="num">{s.code}</span></span>
-                  </div>
-                </div>
-                <div className="infoList sumList">
-                  <div><span>다음 출고</span><b>{kDate(s.next_ship)}</b></div>
-                  <div><span>다음 결제</span><b>{kDate(s.next_charge)} · {won(s.amount)}</b></div>
-                  <div><span>변경 마감</span><b>{kDate(changeDeadline(s.next_ship))}</b></div>
-                  <div><span>배송지·결제</span><b className="ellipsis">{s.address?.label} · {PAY_LABEL[s.pay_method]}{s.pay_test_fail ? " (실패 시험)" : ""}</b></div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+        ) : <div className="subList">{live.map((s) => <SubCard key={s.id} s={s} />)}</div>}
       </section>
+      {ended.length > 0 && (
+        <section className="section">
+          <div className="sectionHead"><h2>지난 구독</h2></div>
+          <div className="subList">{ended.map((s) => <SubCard key={s.id} s={s} />)}</div>
+        </section>
+      )}
     </main>
+  );
+}
+
+function SubCard({ s }: { s: Sub }) {
+  const st = statusOf(s);
+  const off = s.status === "canceled";
+  return (
+    <Link href={`/subscriptions/${s.id}`} className={`card subCard${off ? " subOff" : ""}`}>
+      <div className="sumHead">
+        <div className="sumPhoto tone-green"><Photo k={s.product_id} emoji="" alt="" className="cover" sizes="64px" /></div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div className="rowBetween"><b className="ellipsis">{s.product_name}</b><span className={`pill ${st.tone}`}>{st.label}</span></div>
+          <span className="caption">{CYCLE_LABEL[s.cycle]} · {s.qty}개 · <span className="num">{s.code}</span></span>
+        </div>
+      </div>
+      {!off && (
+        <div className="infoList sumList">
+          <div><span>{s.status === "paused" ? "재개 후 첫 출고" : s.cancel_at ? "마지막 출고" : "다음 출고"}</span><b>{kDate(s.next_ship)}</b></div>
+          {!s.cancel_at && <div><span>다음 결제</span><b>{kDate(s.next_charge)} · {won(s.amount)}</b></div>}
+          {s.status === "active" && !s.cancel_at && <div><span>변경 마감</span><b>{kDate(changeDeadline(s.next_ship))}</b></div>}
+          <div><span>배송지·결제</span><b className="ellipsis">{s.address?.label} · {PAY_LABEL[s.pay_method]}{s.pay_test_fail ? " (실패 시험)" : ""}</b></div>
+        </div>
+      )}
+    </Link>
   );
 }

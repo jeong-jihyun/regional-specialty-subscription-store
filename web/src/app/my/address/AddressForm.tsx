@@ -9,7 +9,7 @@ import { formatPhone, isPhone } from "@/lib/format";
 import Icon from "@/components/Icon";
 
 type DaumData = { zonecode: string; roadAddress: string; jibunAddress: string; buildingName: string; apartment: string };
-declare global { interface Window { daum?: { Postcode: new (o: { oncomplete: (d: DaumData) => void; width: string; height: string }) => { embed: (el: HTMLElement) => void } } } }
+declare global { interface Window { daum?: { Postcode: new (o: { oncomplete: (d: DaumData) => void; width: string; height: string; theme?: Record<string, string>; hideMapBtn?: boolean; hideEngBtn?: boolean; autoMappingRoad?: boolean }) => { embed: (el: HTMLElement) => void } } } }
 
 const LABELS = ["집", "회사", "부모님", "기타"];
 const MEMOS = ["", "문 앞에 놓아 주세요", "경비실에 맡겨 주세요", "배송 전 연락 주세요", "신선식품이라 바로 받을게요"];
@@ -47,6 +47,12 @@ export default function AddressForm() {
     boxRef.current.innerHTML = "";
     new window.daum.Postcode({
       width: "100%", height: "100%",
+      // 산지한입 색으로 맞춤 (배경·글자·강조·테두리)
+      theme: {
+        bgColor: "#F7F7F2", searchBgColor: "#FFFFFF", contentBgColor: "#FFFFFF", pageBgColor: "#F7F7F2",
+        textColor: "#20251F", queryTextColor: "#20251F", postcodeTextColor: "#24513D", emphTextColor: "#24513D", outlineColor: "#E5E8E1",
+      },
+      hideMapBtn: true, hideEngBtn: true, autoMappingRoad: true,
       oncomplete: (d) => {
         const extra = [d.buildingName && d.apartment === "Y" ? d.buildingName : ""].filter(Boolean).join("");
         setF((x) => ({ ...x, zip: d.zonecode, addr1: (d.roadAddress || d.jibunAddress) + (extra ? ` (${extra})` : "") }));
@@ -81,7 +87,7 @@ export default function AddressForm() {
 
   return (
     <main className="page formPage">
-      <Script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" strategy="afterInteractive" onReady={() => setScriptOk(true)} />
+      <Script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" strategy="afterInteractive" onReady={() => setScriptOk(true)} />
       <Link href={back} className="btn btnGhost backLink"><Icon name="back" size={18} />마이</Link>
       <h1 className="title">{id ? "배송지 수정" : "새 배송지"}</h1>
 
