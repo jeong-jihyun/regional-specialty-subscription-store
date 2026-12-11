@@ -34,7 +34,15 @@ language plpgsql security definer set search_path = public as $$
 declare r store_products; v_cycles text[];
 begin
   perform store_admin_guard();
-  if coalesce(btrim(p->>'id'), '') !~ '^[a-z0-9-]{2,40}$' then raise exception '상품 ID는 영문 소문자·숫자·-로 2~40자' using errcode = '22023'; end if;
+  -- 새 상품은 ID를 자동으로 만든다: 지역ID-6자리 (예: jeju-a1b2c3)
+  if coalesce(btrim(p->>'id'), '') = '' then
+    if not exists (select 1 from store_regions where id = p->>'region_id') then raise exception '지역을 골라 주세요' using errcode = '22023'; end if;
+    loop
+      p := jsonb_set(p, '{id}', to_jsonb((p->>'region_id') || '-' || substr(md5(gen_random_uuid()::text), 1, 6)));
+      exit when not exists (select 1 from store_products where id = p->>'id');
+    end loop;
+  end if;
+  if coalesce(btrim(p->>'id'), '') !~ '^[a-z0-9-]{2,40}$' then raise exception '상품 ID가 올바르지 않아요' using errcode = '22023'; end if;
   if coalesce(btrim(p->>'name'), '') = '' then raise exception '상품 이름을 적어 주세요' using errcode = '22023'; end if;
   if (p->>'price')::int is null or (p->>'price')::int < 100 or (p->>'price')::int > 10000000 then raise exception '가격을 확인해 주세요' using errcode = '22023'; end if;
   if (p->>'shipping_fee')::int < 0 or (p->>'stock')::int < 0 then raise exception '배송비·재고는 0 이상' using errcode = '22023'; end if;

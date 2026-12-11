@@ -137,9 +137,8 @@ function Products({ regions, categories, producers, onChange }: { regions: Opt[]
       {err && !edit && <p className="errText" role="alert">{err}</p>}
       {edit && (
         <div className="card panel" style={{ marginBottom: 12 }}>
-          <b>{isNew ? "새 상품 (사진 없이 등록 · 처음엔 판매 꺼짐)" : `${edit.name} 수정`}</b>
+          <b>{isNew ? "새 상품 (상품 번호는 자동으로 만들어져요 · 사진 없이 등록 · 처음엔 판매 꺼짐)" : `${edit.name} 수정`}</b>
           <div className="formGrid" style={{ marginTop: 10 }}>
-            {isNew && <label>상품 ID<input className="input" value={edit.id} onChange={(e) => set("id", e.target.value.toLowerCase())} placeholder="예: jeju-hallabong" /></label>}
             <label>이름<input className="input" value={edit.name} onChange={(e) => set("name", e.target.value)} /></label>
             <label>구성(중량)<input className="input" value={edit.weight} onChange={(e) => set("weight", e.target.value)} placeholder="예: 3kg 가정용" /></label>
             <label>가격(원)<input className="input num" inputMode="numeric" value={edit.price} onChange={(e) => set("price", Number(e.target.value.replace(/\D/g, "")))} /></label>
