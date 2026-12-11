@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { storyText } from "@/lib/richtext";
 import ProductCard from "@/components/ProductCard";
 import Photo, { photoOf } from "@/components/Photo";
 import { producerOf, inSeason, regionOf, won, productOf, CYCLE_LABEL } from "@/lib/catalog";
@@ -69,13 +70,13 @@ export default async function Home() {
           <div className="sectionHead"><h2 id="story-title">생산자 이야기</h2><span>산지에서 온 편지</span></div>
           <div className="hscroll">
             {PRODUCERS.slice(0, 3).map((pr) => (
-              <article key={pr.id} className="card story">
+              <Link key={pr.id} href={`/producers/${pr.id}`} className="card story storyLink">
                 {(pr.image || photoOf(pr.id)) && <div className="storyPhoto"><Photo k={pr.id} src={pr.image} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 33vw, 80vw" /></div>}
                 <span className="storyBadge">✓ 산지 확인 · {pr.place}</span>
                 <h3 style={{ fontSize: 16, marginTop: 10 }}>{pr.name}</h3>
-                <p className="caption" style={{ marginTop: 6 }}>{pr.story}</p>
-                <p className="caption" style={{ marginTop: 8 }}>{pr.since}년부터 농사</p>
-              </article>
+                <p className="caption" style={{ marginTop: 6 }}>{storyText(pr.story)}</p>
+                <p className="caption" style={{ marginTop: 8 }}>{pr.since}년부터 농사 · <span className="moreLink">이야기 보기 ›</span></p>
+              </Link>
             ))}
           </div>
         </section>

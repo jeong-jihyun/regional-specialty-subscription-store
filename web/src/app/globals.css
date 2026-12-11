@@ -459,3 +459,30 @@ select.input { appearance: auto; }
 .imgPick { display: flex; gap: 12px; align-items: flex-start; margin-top: 6px; }
 .imgPrev { flex: 0 0 120px; height: 84px; border-radius: 12px; overflow: hidden; background: var(--tint-green); display: grid; place-items: center; }
 .imgPrev img { width: 100%; height: 100%; object-fit: cover; }
+/* 생산자 소개 (위지윅) */
+.richText { font-size: 14px; line-height: 22px; color: var(--text); word-break: break-word; }
+.richText p { margin: 0 0 8px; }
+.richText h3 { font-size: 16px; margin: 14px 0 6px; } .richText h4 { font-size: 15px; margin: 12px 0 6px; }
+.richText ul, .richText ol { padding-left: 20px; margin: 0 0 8px; }
+.richText blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--forest); background: var(--tint-green); border-radius: 0 8px 8px 0; }
+.richText img { display: block; max-width: 100%; height: auto; border-radius: 12px; margin: 10px 0; }
+.richText a { color: var(--forest); text-decoration: underline; }
+.storyRich { margin-top: 6px; color: var(--muted); }
+.rtWrap { border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface); margin-top: 4px; }
+.rtBar { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px; border-bottom: 1px solid var(--border); position: sticky; top: 64px; background: var(--surface); z-index: 2; border-radius: var(--r-input) var(--r-input) 0 0; }
+.rtBtn { min-width: 34px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+.rtBtn:hover { background: var(--tint-green); }
+.rtBtn.on { background: var(--forest); color: #fff; }
+.rtPhoto { color: var(--forest); font-weight: 700; }
+.rtPhoto.busy { opacity: .6; }
+.rtSep { width: 1px; background: var(--border); margin: 4px 2px; }
+.richEdit { min-height: 180px; padding: 12px 14px; outline: none; }
+.richEdit p.is-editor-empty:first-child::before { content: "어떤 곳에서 어떻게 키우는지 적어 주세요"; color: var(--muted); float: left; height: 0; pointer-events: none; }
+.richEdit img.ProseMirror-selectednode { outline: 3px solid var(--forest); }
+/* 생산자 페이지 */
+.storyLink { color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.storyLink:hover { border-color: var(--forest); }
+.moreLink { display: inline-block; margin-top: 8px; color: var(--forest); font-size: 13px; font-weight: 700; }
+.producerHero { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--tint-green); }
+.producerStory { font-size: 15px; line-height: 25px; max-width: 720px; }
+@media (min-width: 1024px) { .producerHero { aspect-ratio: 21 / 8; } }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { type Codes, type Producer, deleteCode, saveCategory, saveProducer, saveRegion } from "@/lib/admin";
 import ImagePick from "./ImagePick";
+import RichEditor from "./RichEditor";
 import { photoOf } from "@/components/Photo";
 
 // 기준정보 관리: 지역 · 분류 · 생산자 (코드는 자동으로 만들어짐)
@@ -89,7 +90,8 @@ function Producers({ codes, onSave, onDelete }: { codes: Codes; onSave: (p: Part
           </div>
           <span className="caption" style={{ display: "block", marginTop: 10 }}>산지 사진 (상품 화면 &lsquo;생산자&rsquo; 칸에 보여요)</span>
           <ImagePick folder="producers" k={edit.id || edit.region_id || "new"} value={edit.image_url} fallback={edit.id ? photoOf(edit.id) : undefined} onChange={(u) => setEdit({ ...edit, image_url: u })} />
-          <label className="formFull">소개<textarea className="input textarea" rows={3} value={edit.story ?? ""} placeholder="어떤 곳에서 어떻게 키우는지 짧게 적어 주세요" onChange={(e) => setEdit({ ...edit, story: e.target.value })} /></label>
+          <span className="caption" style={{ display: "block", marginTop: 10 }}>소개 (사진·소제목·목록을 넣을 수 있어요)</span>
+          <RichEditor key={edit.id || "new"} value={edit.story ?? ""} imageKey={edit.id || edit.region_id || "new"} onChange={(html) => setEdit((x) => ({ ...x, story: html }))} />
           <div className="btnRow" style={{ marginTop: 10 }}>
             <button className="btn btnSecondary" onClick={() => setEdit(null)}>닫기</button>
             <button className="btn btnPrimary" onClick={async () => { if (await onSave(edit)) setEdit(null); }}>저장</button>
@@ -107,7 +109,7 @@ function Producers({ codes, onSave, onDelete }: { codes: Codes; onSave: (p: Part
         <li key={p.id} className="card post">
           <div className="rowBetween"><b className="ellipsis">{p.name}</b><span className="pill">{rname(p.region_id)}</span></div>
           <span className="caption ellipsis" style={{ display: "block" }}>{p.place}{p.since ? ` · ${p.since}년부터` : ""} · <span className="num">{p.id}</span></span>
-          {p.story && <p className="caption ellipsis" style={{ display: "block" }}>{p.story}</p>}
+          {p.story && <p className="caption ellipsis" style={{ display: "block" }}>{p.story.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()}</p>}
           <div className="btnRow" style={{ marginTop: 8, justifyContent: "flex-end" }}>
             {ask === p.id ? <>
               <button className="btn btnSecondary btnSm" onClick={() => setAsk("")}>취소</button>
