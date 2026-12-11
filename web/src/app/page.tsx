@@ -54,7 +54,7 @@ export default async function Home() {
           <div style={{ display: "grid", gap: 10 }}>
             {popular.map((p) => (
               <Link key={p.id} href={`/products/${p.id}`} className="card boxRow">
-                <span className={`boxEmoji tone-${p.tone}`} aria-hidden><Photo k={p.id} emoji={p.emoji} alt="" className="cover" sizes="56px" /></span>
+                <span className={`boxEmoji tone-${p.tone}`} aria-hidden><Photo k={p.id} src={p.image} emoji={p.emoji} alt="" className="cover" sizes="56px" /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ display: "block" }}>{p.name}</b>
                   <span className="caption">{p.cycles.map((c) => CYCLE_LABEL[c]).join(" · ")} · {p.weight}</span>
@@ -70,7 +70,7 @@ export default async function Home() {
           <div className="hscroll">
             {PRODUCERS.slice(0, 3).map((pr) => (
               <article key={pr.id} className="card story">
-                {photoOf(pr.id) && <div className="storyPhoto"><Photo k={pr.id} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 33vw, 80vw" /></div>}
+                {(pr.image || photoOf(pr.id)) && <div className="storyPhoto"><Photo k={pr.id} src={pr.image} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 33vw, 80vw" /></div>}
                 <span className="storyBadge">✓ 산지 확인 · {pr.place}</span>
                 <h3 style={{ fontSize: 16, marginTop: 10 }}>{pr.name}</h3>
                 <p className="caption" style={{ marginTop: 6 }}>{pr.story}</p>

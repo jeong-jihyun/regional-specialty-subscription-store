@@ -18,8 +18,10 @@ export type Producer = {
   place: string;
   story: string;
   since: number;
+  image?: string; // 운영자가 올린 사진
 };
 export type Product = {
+  image?: string; // 운영자가 올린 사진
   id: string;
   name: string;
   regionId: string;

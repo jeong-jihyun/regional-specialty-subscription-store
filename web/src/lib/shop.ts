@@ -4,7 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabaseBrowser } from "./supabase/client";
 import { addDays, dow, type PayMethod, type Sub } from "./subscription";
 
-export type ProductLite = { id: string; name: string; weight: string; price: number; shippingFee: number; emoji: string; tone: string; cycles: string[] };
+export type ProductLite = { id: string; name: string; weight: string; price: number; shippingFee: number; emoji: string; tone: string; cycles: string[]; image?: string };
 export type CartLine = { product_id: string; qty: number };
 export const MAX_CART_QTY = 10;
 const KEY = "sj-cart";

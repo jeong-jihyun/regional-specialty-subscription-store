@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { type Codes, type Producer, deleteCode, saveCategory, saveProducer, saveRegion } from "@/lib/admin";
+import ImagePick from "./ImagePick";
+import { photoOf } from "@/components/Photo";
 
 // 기준정보 관리: 지역 · 분류 · 생산자 (코드는 자동으로 만들어짐)
 export default function CodesPanel({ codes, reload }: { codes: Codes; reload: () => Promise<void> }) {
@@ -85,6 +87,8 @@ function Producers({ codes, onSave, onDelete }: { codes: Codes; onSave: (p: Part
             <label>위치<input className="input" value={edit.place ?? ""} placeholder="예: 제주 서귀포시" onChange={(e) => setEdit({ ...edit, place: e.target.value })} /></label>
             <label>시작 연도<input className="input num" inputMode="numeric" value={edit.since ?? ""} placeholder="예: 2008" onChange={(e) => setEdit({ ...edit, since: e.target.value ? Number(e.target.value.replace(/\D/g, "").slice(0, 4)) : null })} /></label>
           </div>
+          <span className="caption" style={{ display: "block", marginTop: 10 }}>산지 사진 (상품 화면 &lsquo;생산자&rsquo; 칸에 보여요)</span>
+          <ImagePick folder="producers" k={edit.id || edit.region_id || "new"} value={edit.image_url} fallback={edit.id ? photoOf(edit.id) : undefined} onChange={(u) => setEdit({ ...edit, image_url: u })} />
           <label className="formFull">소개<textarea className="input textarea" rows={3} value={edit.story ?? ""} placeholder="어떤 곳에서 어떻게 키우는지 짧게 적어 주세요" onChange={(e) => setEdit({ ...edit, story: e.target.value })} /></label>
           <div className="btnRow" style={{ marginTop: 10 }}>
             <button className="btn btnSecondary" onClick={() => setEdit(null)}>닫기</button>

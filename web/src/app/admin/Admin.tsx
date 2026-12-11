@@ -10,6 +10,8 @@ import {
   loadShipList, loadStats, markShipped, saveProduct, shipCsv, type Codes, loadCodes,
 } from "@/lib/admin";
 import CodesPanel from "./Codes";
+import ImagePick from "./ImagePick";
+import { photoOf } from "@/components/Photo";
 
 type Tab = "ship" | "products" | "codes" | "subs" | "orders" | "inquiries" | "reviews";
 const TABS: [Tab, string][] = [["ship", "출고"], ["products", "상품·재고"], ["codes", "기준정보"], ["subs", "구독"], ["orders", "주문"], ["inquiries", "문의"], ["reviews", "리뷰"]];
@@ -142,7 +144,7 @@ function Products({ codes, onChange }: { codes: Codes; onChange: () => void }) {
       {err && !edit && <p className="errText" role="alert">{err}</p>}
       {edit && (
         <div className="card panel" style={{ marginBottom: 12 }}>
-          <b>{isNew ? "새 상품 (상품 번호는 자동으로 만들어져요 · 사진 없이 등록 · 처음엔 판매 꺼짐)" : `${edit.name} 수정`}</b>
+          <b>{isNew ? "새 상품 (상품 번호는 자동으로 만들어져요 · 처음엔 판매 꺼짐)" : `${edit.name} 수정`}</b>
           <div className="formGrid" style={{ marginTop: 10 }}>
             <label>이름<input className="input" value={edit.name} onChange={(e) => set("name", e.target.value)} /></label>
             <label>구성(중량)<input className="input" value={edit.weight} onChange={(e) => set("weight", e.target.value)} placeholder="예: 3kg 가정용" /></label>
@@ -157,6 +159,8 @@ function Products({ codes, onChange }: { codes: Codes; onChange: () => void }) {
                 {producers.filter((r) => r.region_id === edit.region_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
             </>}
           </div>
+          <span className="caption" style={{ display: "block", marginTop: 10 }}>상품 사진</span>
+          <ImagePick folder="products" k={edit.id || edit.region_id || "new"} value={edit.image_url} fallback={edit.id ? photoOf(edit.id) : undefined} onChange={(u) => set("image_url", u)} />
           <span className="caption" style={{ display: "block", marginTop: 10 }}>배송 주기</span>
           <div className="chips">{(["weekly", "biweekly", "monthly"] as Cycle[]).map((c) => (
             <button key={c} role="checkbox" aria-checked={edit.cycles?.includes(c)} className="chip"
@@ -193,7 +197,7 @@ function Products({ codes, onChange }: { codes: Codes; onChange: () => void }) {
           </li>
         ))}</ul>
       )}
-      <p className="caption" style={{ marginTop: 10 }}>저장하면 손님 화면에 바로 반영돼요. 새 상품 사진은 따로 넣어야 해요.</p>
+      <p className="caption" style={{ marginTop: 10 }}>저장하면 손님 화면에 바로 반영돼요.</p>
     </>
   );
 }

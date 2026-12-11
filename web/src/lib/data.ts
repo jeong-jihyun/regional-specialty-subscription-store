@@ -15,6 +15,7 @@ const toProduct = (r: Row): Product => ({
   price: r.price as number, shippingFee: r.shipping_fee as number, freeShippingNote: (r.free_shipping_note as string) ?? undefined,
   cycles: r.cycles as Cycle[], seasonMonths: r.season_months as number[], summary: r.summary as string,
   storage: r.storage as string, allergy: r.allergy as string, popular: r.popular as boolean, stock: r.stock as number,
+  image: (r.image_url as string) || undefined,
 });
 
 export async function getCatalog(): Promise<Catalog> {
@@ -30,7 +31,7 @@ export async function getCatalog(): Promise<Catalog> {
     return {
       regions: rg.data!.map((r) => ({ id: r.id, name: r.name, en: r.en })),
       categories: ct.data!.map((c) => ({ id: c.id, name: c.name })),
-      producers: pr.data!.map((p) => ({ id: p.id, name: p.name, regionId: p.region_id, place: p.place, story: p.story, since: p.since })),
+      producers: pr.data!.map((p) => ({ id: p.id, name: p.name, regionId: p.region_id, place: p.place, story: p.story, since: p.since, image: p.image_url || undefined })),
       products: pd.data!.map(toProduct),
       source: "db",
     };

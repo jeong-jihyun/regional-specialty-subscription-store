@@ -34,7 +34,7 @@ export function shipCsv(rows: ShipRow[], date: string) {
 
 export type AdminProduct = {
   id: string; name: string; region_id: string; category_id: string; producer_id: string; weight: string; price: number; shipping_fee: number;
-  free_shipping_note: string | null; cycles: string[]; summary: string; storage: string; popular: boolean; active: boolean; stock: number; sort: number;
+  free_shipping_note: string | null; cycles: string[]; summary: string; storage: string; popular: boolean; active: boolean; stock: number; sort: number; image_url?: string | null;
 };
 export async function loadAdminProducts() {
   const { data, error } = await sb().from("store_products").select("*").order("sort");
@@ -79,7 +79,7 @@ export async function hideReview(id: string, hidden: boolean) {
 // ───────── 기준정보: 지역 · 분류 · 생산자
 export type Region = { id: string; name: string; en: string; sort: number };
 export type Category = { id: string; name: string; sort: number };
-export type Producer = { id: string; name: string; region_id: string; place: string; story: string; since: number | null };
+export type Producer = { id: string; name: string; region_id: string; place: string; story: string; since: number | null; image_url?: string | null };
 export type Codes = { regions: Region[]; categories: Category[]; producers: Producer[] };
 export async function loadCodes(): Promise<Codes> {
   const [r, c, p] = await Promise.all([
@@ -98,3 +98,22 @@ export const saveRegion = async (p: Partial<Region>) => after((await sb().rpc("s
 export const saveCategory = async (p: Partial<Category>) => after((await sb().rpc("store_admin_save_category", { p })).error);
 export const saveProducer = async (p: Partial<Producer>) => after((await sb().rpc("store_admin_save_producer", { p })).error);
 export const deleteCode = async (kind: "region" | "category" | "producer", id: string) => after((await sb().rpc("store_admin_delete_code", { p_kind: kind, p_id: id })).error);
+
+// ───────── 사진 올리기: 긴 변 1600px webp로 줄여서 store-images 저장소에
+async function shrink(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("변환 실패"))), "image/webp", 0.85));
+}
+export async function uploadImage(folder: "products" | "producers", key: string, file: File): Promise<{ url?: string; error?: string }> {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) return { error: "사진 파일(jpg·png·webp)만 올릴 수 있어요" };
+  if (file.size > 20 * 1024 * 1024) return { error: "20MB 이하 사진을 골라 주세요" };
+  let blob: Blob;
+  try { blob = await shrink(file); } catch { return { error: "이 사진은 열 수 없어요. jpg나 png로 다시 골라 주세요" }; }
+  const path = `${folder}/${(key || "new").replace(/[^a-z0-9-]/g, "")}-${Date.now()}.webp`;
+  const { error } = await sb().storage.from("store-images").upload(path, blob, { contentType: "image/webp", upsert: false });
+  if (error) return { error: error.message.includes("security") || error.message.includes("policy") ? "운영자만 사진을 올릴 수 있어요" : `사진을 올리지 못했어요 (${error.message})` };
+  return { url: sb().storage.from("store-images").getPublicUrl(path).data.publicUrl };
+}

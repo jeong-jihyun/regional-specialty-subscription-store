@@ -5,6 +5,10 @@ create table if not exists public.store_admins (email text primary key, added_at
 alter table public.store_admins enable row level security;   -- 정책 없음: 아무도 직접 못 읽음
 insert into public.store_admins (email) values ('mujuk73@gmail.com') on conflict do nothing;
 
+-- 운영자가 올린 사진 주소 (없으면 사이트에 들어 있는 기본 사진)
+alter table public.store_products  add column if not exists image_url text;
+alter table public.store_producers add column if not exists image_url text;
+
 create or replace function public.store_is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from auth.users u join store_admins a on lower(a.email) = lower(u.email)
@@ -54,19 +58,20 @@ begin
       name = btrim(p->>'name'), price = (p->>'price')::int, shipping_fee = (p->>'shipping_fee')::int, stock = (p->>'stock')::int,
       weight = coalesce(p->>'weight', weight), summary = coalesce(p->>'summary', summary), storage = coalesce(p->>'storage', storage),
       free_shipping_note = coalesce(p->>'free_shipping_note', free_shipping_note), active = coalesce((p->>'active')::boolean, active),
-      popular = coalesce((p->>'popular')::boolean, popular), cycles = v_cycles, updated_at = now()
+      popular = coalesce((p->>'popular')::boolean, popular), cycles = v_cycles,
+      image_url = case when p ? 'image_url' then nullif(p->>'image_url', '') else image_url end, updated_at = now()
     where id = p->>'id' returning * into r;
   else
     if not exists (select 1 from store_regions where id = p->>'region_id') or not exists (select 1 from store_categories where id = p->>'category_id')
        or not exists (select 1 from store_producers where id = p->>'producer_id') then
       raise exception '지역·분류·생산자를 골라 주세요' using errcode = '22023'; end if;
     insert into store_products (id, name, region_id, category_id, producer_id, emoji, tone, weight, price, shipping_fee, free_shipping_note,
-      cycles, season_months, summary, storage, allergy, popular, stock, active, sort)
+      cycles, season_months, summary, storage, allergy, popular, stock, active, sort, image_url)
     values (p->>'id', btrim(p->>'name'), p->>'region_id', p->>'category_id', p->>'producer_id', coalesce(p->>'emoji', ''),
       coalesce(nullif(p->>'tone',''), 'green'), coalesce(p->>'weight', ''), (p->>'price')::int, (p->>'shipping_fee')::int,
       coalesce(p->>'free_shipping_note', ''), v_cycles, coalesce((select array_agg(x::int) from jsonb_array_elements_text(p->'season_months') x), array[1,2,3,4,5,6,7,8,9,10,11,12]),
       coalesce(p->>'summary', ''), coalesce(p->>'storage', ''), coalesce(p->>'allergy', '해당 없음'), coalesce((p->>'popular')::boolean, false),
-      (p->>'stock')::int, coalesce((p->>'active')::boolean, false), coalesce((select max(sort) + 1 from store_products), 1))
+      (p->>'stock')::int, coalesce((p->>'active')::boolean, false), coalesce((select max(sort) + 1 from store_products), 1), nullif(p->>'image_url', ''))
     returning * into r;
   end if;
   return r;
@@ -191,15 +196,16 @@ begin
     raise exception '시작 연도를 확인해 주세요' using errcode = '22023'; end if;
   if coalesce(btrim(p->>'id'), '') <> '' and exists (select 1 from store_producers where id = p->>'id') then
     update store_producers set name = btrim(p->>'name'), region_id = p->>'region_id', place = coalesce(p->>'place', ''),
-      story = coalesce(p->>'story', ''), since = nullif(p->>'since', '')::int
+      story = coalesce(p->>'story', ''), since = nullif(p->>'since', '')::int,
+      image_url = case when p ? 'image_url' then nullif(p->>'image_url', '') else image_url end
     where id = p->>'id' returning * into r;
   else
     loop
       p := jsonb_set(p, '{id}', to_jsonb((p->>'region_id') || '-p-' || substr(md5(gen_random_uuid()::text), 1, 4)));
       exit when not exists (select 1 from store_producers where id = p->>'id');
     end loop;
-    insert into store_producers (id, name, region_id, place, story, since)
-    values (p->>'id', btrim(p->>'name'), p->>'region_id', coalesce(p->>'place', ''), coalesce(p->>'story', ''), nullif(p->>'since', '')::int)
+    insert into store_producers (id, name, region_id, place, story, since, image_url)
+    values (p->>'id', btrim(p->>'name'), p->>'region_id', coalesce(p->>'place', ''), coalesce(p->>'story', ''), nullif(p->>'since', '')::int, nullif(p->>'image_url', ''))
     returning * into r;
   end if;
   return r;
@@ -269,3 +275,15 @@ begin
 end $$;
 revoke all on function public.store_admin_delete_code(text,text) from public, anon;
 grant execute on function public.store_admin_delete_code(text,text) to authenticated;
+
+
+-- ───────── 사진 저장소: 누구나 보기, 운영자만 올리기·바꾸기·지우기
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('store-images', 'store-images', true, 5242880, array['image/webp','image/jpeg','image/png'])
+on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/webp','image/jpeg','image/png'];
+drop policy if exists "store_images_admin_insert" on storage.objects;
+create policy "store_images_admin_insert" on storage.objects for insert to authenticated with check (bucket_id = 'store-images' and public.store_is_admin());
+drop policy if exists "store_images_admin_update" on storage.objects;
+create policy "store_images_admin_update" on storage.objects for update to authenticated using (bucket_id = 'store-images' and public.store_is_admin());
+drop policy if exists "store_images_admin_delete" on storage.objects;
+create policy "store_images_admin_delete" on storage.objects for delete to authenticated using (bucket_id = 'store-images' and public.store_is_admin());

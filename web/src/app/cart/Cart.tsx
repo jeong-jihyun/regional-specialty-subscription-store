@@ -33,7 +33,7 @@ export default function Cart({ products }: { products: Record<string, ProductLit
           <ul className="cartList subMain" aria-label="담은 상품">
             {lines.map((l) => { const p = products[l.product_id]; return (
               <li key={l.product_id} className="card cartItem">
-                <Link href={`/products/${p.id}`} className={`sumPhoto tone-${p.tone}`}><Photo k={p.id} emoji={p.emoji} alt="" className="cover" sizes="64px" /></Link>
+                <Link href={`/products/${p.id}`} className={`sumPhoto tone-${p.tone}`}><Photo k={p.id} src={p.image} emoji={p.emoji} alt="" className="cover" sizes="64px" /></Link>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <b className="ellipsis" style={{ display: "block" }}>{p.name}</b>
                   <span className="caption ellipsis" style={{ display: "block" }}>{p.weight}</span>
