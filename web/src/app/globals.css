@@ -480,6 +480,10 @@ select.input { appearance: auto; }
 .richEdit p.is-editor-empty:first-child::before { content: "어떤 곳에서 어떻게 키우는지 적어 주세요"; color: var(--muted); float: left; height: 0; pointer-events: none; }
 .richEdit img.ProseMirror-selectednode, .richEdit .ProseMirror-selectednode img { outline: 3px solid var(--forest); }
 .richEdit [data-resize-container] { margin: 10px 0; max-width: 100%; }
+.richEdit [data-resize-container]:has(img[data-align="center"]) { justify-content: center; }
+.richEdit [data-resize-container]:has(img[data-align="right"]) { justify-content: flex-end; }
+.richText img[data-align="center"] { margin-left: auto; margin-right: auto; }
+.richText img[data-align="right"] { margin-left: auto; margin-right: 0; }
 .richEdit [data-resize-wrapper] { max-width: 100%; }
 .richEdit [data-resize-wrapper] img { margin: 0; }
 .richEdit [data-resize-handle] { width: 18px; height: 18px; background: #fff; border: 3px solid var(--forest); border-radius: 50%; opacity: 0; z-index: 2; }

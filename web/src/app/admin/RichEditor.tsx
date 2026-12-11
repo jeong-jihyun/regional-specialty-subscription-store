@@ -28,7 +28,7 @@ export default function RichEditor({ value, onChange, imageKey }: { value: strin
     shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({ heading: { levels: [3, 4] }, codeBlock: false, code: false, horizontalRule: false, link: { openOnClick: false, autolink: true } }),
-      Image.configure({ allowBase64: false, resize: { enabled: true, directions: ["bottom-right", "bottom-left"], minWidth: 80, minHeight: 40, alwaysPreserveAspectRatio: true } }),
+      Img.configure({ allowBase64: false, resize: { enabled: true, directions: ["bottom-right", "bottom-left"], minWidth: 80, minHeight: 40, alwaysPreserveAspectRatio: true } }),
     ],
     content: toHtml(value),
     editorProps: {
@@ -73,17 +73,36 @@ export default function RichEditor({ value, onChange, imageKey }: { value: strin
           <B label="사진 중간" run={() => sizeImg(editor, 0.5)}>중간</B>
           <B label="사진 크게" run={() => sizeImg(editor, 0.75)}>크게</B>
           <B label="사진 꽉 차게" run={() => sizeImg(editor, 1)}>꽉 차게</B>
+          <span className="rtSep" />
+          {(["left", "center", "right"] as const).map((a) => (
+            <B key={a} label={`사진 ${AL[a]} 정렬`} on={(editor.getAttributes("image").align ?? "left") === a} run={() => editor.chain().focus().updateAttributes("image", { align: a === "left" ? null : a }).run()}>{AL[a]}</B>
+          ))}
         </>)}
         <span className="rtSep" />
         <B label="되돌리기" run={() => editor.chain().focus().undo().run()}>↶</B>
         <B label="다시 하기" run={() => editor.chain().focus().redo().run()}>↷</B>
       </div>
       <EditorContent editor={editor} />
-      <p className="caption" style={{ marginTop: 4 }}>사진은 버튼으로 넣거나, 복사해서 붙여 넣거나, 끌어다 놓으면 돼요. 사진을 누르면 크기 버튼(작게·중간·크게·꽉 차게)이 나오고, 사진 아래 모서리를 끌어도 크기가 바뀌어요. 지우기(Backspace)로 뺄 수 있어요.</p>
+      <p className="caption" style={{ marginTop: 4 }}>사진은 버튼으로 넣거나, 복사해서 붙여 넣거나, 끌어다 놓으면 돼요. 사진을 누르면 크기(작게·중간·크게·꽉 차게)와 정렬(왼쪽·가운데·오른쪽) 버튼이 나오고, 사진 아래 모서리를 끌어도 크기가 바뀌어요. 지우기(Backspace)로 뺄 수 있어요.</p>
       {err && <p className="errText" role="alert">{err}</p>}
     </div>
   );
 }
+
+// 사진 정렬(왼쪽은 기본이라 저장하지 않음) → <img data-align="center|right">
+const AL = { left: "왼쪽", center: "가운데", right: "오른쪽" } as const;
+const Img = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      align: {
+        default: null,
+        parseHTML: (el: HTMLElement) => { const a = el.getAttribute("data-align"); return a === "center" || a === "right" ? a : null; },
+        renderHTML: (attrs: { align?: string | null }) => (attrs.align ? { "data-align": attrs.align } : {}),
+      },
+    };
+  },
+});
 
 // 선택한 사진 너비를 글 상자 너비의 비율로 바꾼다(꽉 차게는 너비 지정 없음)
 function sizeImg(editor: Editor, ratio: number) {
