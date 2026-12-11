@@ -178,3 +178,94 @@ begin
 end $$;
 revoke all on function public.store_admin_stats() from public, anon;
 grant execute on function public.store_admin_stats() to authenticated;
+
+-- ───────── 생산자 추가·수정 (ID 자동: 지역ID-p-4자리)
+create or replace function public.store_admin_save_producer(p jsonb) returns public.store_producers
+language plpgsql security definer set search_path = public as $$
+declare r store_producers;
+begin
+  perform store_admin_guard();
+  if coalesce(btrim(p->>'name'), '') = '' then raise exception '생산자 이름을 적어 주세요' using errcode = '22023'; end if;
+  if not exists (select 1 from store_regions where id = p->>'region_id') then raise exception '지역을 골라 주세요' using errcode = '22023'; end if;
+  if (p->>'since') is not null and (p->>'since') <> '' and ((p->>'since')::int < 1900 or (p->>'since')::int > 2100) then
+    raise exception '시작 연도를 확인해 주세요' using errcode = '22023'; end if;
+  if coalesce(btrim(p->>'id'), '') <> '' and exists (select 1 from store_producers where id = p->>'id') then
+    update store_producers set name = btrim(p->>'name'), region_id = p->>'region_id', place = coalesce(p->>'place', ''),
+      story = coalesce(p->>'story', ''), since = nullif(p->>'since', '')::int
+    where id = p->>'id' returning * into r;
+  else
+    loop
+      p := jsonb_set(p, '{id}', to_jsonb((p->>'region_id') || '-p-' || substr(md5(gen_random_uuid()::text), 1, 4)));
+      exit when not exists (select 1 from store_producers where id = p->>'id');
+    end loop;
+    insert into store_producers (id, name, region_id, place, story, since)
+    values (p->>'id', btrim(p->>'name'), p->>'region_id', coalesce(p->>'place', ''), coalesce(p->>'story', ''), nullif(p->>'since', '')::int)
+    returning * into r;
+  end if;
+  return r;
+end $$;
+revoke all on function public.store_admin_save_producer(jsonb) from public, anon;
+grant execute on function public.store_admin_save_producer(jsonb) to authenticated;
+
+-- ───────── 기준정보: 지역·분류 추가·수정, 쓰지 않는 코드 삭제
+create or replace function public.store_admin_save_region(p jsonb) returns public.store_regions
+language plpgsql security definer set search_path = public as $$
+declare r store_regions; v_slug text;
+begin
+  perform store_admin_guard();
+  if coalesce(btrim(p->>'name'), '') = '' then raise exception '지역 이름을 적어 주세요' using errcode = '22023'; end if;
+  if coalesce(btrim(p->>'id'), '') <> '' and exists (select 1 from store_regions where id = p->>'id') then
+    update store_regions set name = btrim(p->>'name'), en = coalesce(nullif(btrim(p->>'en'), ''), en), sort = coalesce((p->>'sort')::int, sort)
+    where id = p->>'id' returning * into r;
+  else
+    -- ID 자동: 영문 이름이 있으면 그것으로(예: Gangwon → gangwon), 없으면 r-4자리
+    v_slug := trim(both '-' from regexp_replace(lower(coalesce(p->>'en', '')), '[^a-z0-9]+', '-', 'g'));
+    if v_slug = '' or v_slug !~ '^[a-z]' or exists (select 1 from store_regions where id = v_slug) then
+      loop v_slug := 'r-' || substr(md5(gen_random_uuid()::text), 1, 4); exit when not exists (select 1 from store_regions where id = v_slug); end loop;
+    end if;
+    insert into store_regions (id, name, en, sort)
+    values (left(v_slug, 30), btrim(p->>'name'), coalesce(nullif(btrim(p->>'en'), ''), upper(left(v_slug, 30))), coalesce((select max(sort) + 1 from store_regions), 1))
+    returning * into r;
+  end if;
+  return r;
+end $$;
+revoke all on function public.store_admin_save_region(jsonb) from public, anon;
+grant execute on function public.store_admin_save_region(jsonb) to authenticated;
+
+create or replace function public.store_admin_save_category(p jsonb) returns public.store_categories
+language plpgsql security definer set search_path = public as $$
+declare r store_categories; v_id text;
+begin
+  perform store_admin_guard();
+  if coalesce(btrim(p->>'name'), '') = '' then raise exception '분류 이름을 적어 주세요' using errcode = '22023'; end if;
+  if coalesce(btrim(p->>'id'), '') <> '' and exists (select 1 from store_categories where id = p->>'id') then
+    update store_categories set name = btrim(p->>'name'), sort = coalesce((p->>'sort')::int, sort) where id = p->>'id' returning * into r;
+  else
+    loop v_id := 'c-' || substr(md5(gen_random_uuid()::text), 1, 4); exit when not exists (select 1 from store_categories where id = v_id); end loop;
+    insert into store_categories (id, name, sort) values (v_id, btrim(p->>'name'), coalesce((select max(sort) + 1 from store_categories), 1)) returning * into r;
+  end if;
+  return r;
+end $$;
+revoke all on function public.store_admin_save_category(jsonb) from public, anon;
+grant execute on function public.store_admin_save_category(jsonb) to authenticated;
+
+create or replace function public.store_admin_delete_code(p_kind text, p_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform store_admin_guard();
+  if p_kind = 'region' then
+    if exists (select 1 from store_products where region_id = p_id) or exists (select 1 from store_producers where region_id = p_id) then
+      raise exception '이 지역을 쓰는 상품·생산자가 있어 지울 수 없어요' using errcode = '22023'; end if;
+    delete from store_regions where id = p_id;
+  elsif p_kind = 'category' then
+    if exists (select 1 from store_products where category_id = p_id) then raise exception '이 분류를 쓰는 상품이 있어 지울 수 없어요' using errcode = '22023'; end if;
+    delete from store_categories where id = p_id;
+  elsif p_kind = 'producer' then
+    if exists (select 1 from store_products where producer_id = p_id) then raise exception '이 생산자의 상품이 있어 지울 수 없어요' using errcode = '22023'; end if;
+    delete from store_producers where id = p_id;
+  else
+    raise exception '알 수 없는 종류예요' using errcode = '22023';
+  end if;
+end $$;
+revoke all on function public.store_admin_delete_code(text,text) from public, anon;
+grant execute on function public.store_admin_delete_code(text,text) to authenticated;

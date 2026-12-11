@@ -455,3 +455,4 @@ select.input { appearance: auto; }
 .formFull { margin-top: 8px; }
 .adminLink span { color: var(--forest); font-weight: 700; }
 @media (min-width: 768px) { .statGrid { grid-template-columns: repeat(4, 1fr); } .formGrid { grid-template-columns: repeat(3, 1fr); } }
+.codeItem { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

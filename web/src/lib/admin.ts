@@ -75,3 +75,26 @@ export async function hideReview(id: string, hidden: boolean) {
   const { error } = await sb().rpc("store_admin_hide_review", { p_id: id, p_hidden: hidden });
   return error ? msg(error) : "";
 }
+
+// ───────── 기준정보: 지역 · 분류 · 생산자
+export type Region = { id: string; name: string; en: string; sort: number };
+export type Category = { id: string; name: string; sort: number };
+export type Producer = { id: string; name: string; region_id: string; place: string; story: string; since: number | null };
+export type Codes = { regions: Region[]; categories: Category[]; producers: Producer[] };
+export async function loadCodes(): Promise<Codes> {
+  const [r, c, p] = await Promise.all([
+    sb().from("store_regions").select("*").order("sort"),
+    sb().from("store_categories").select("*").order("sort"),
+    sb().from("store_producers").select("*").order("name"),
+  ]);
+  return { regions: (r.data ?? []) as Region[], categories: (c.data ?? []) as Category[], producers: (p.data ?? []) as Producer[] };
+}
+async function after(error: { message?: string } | null) {
+  if (error) return msg(error);
+  try { await fetch("/api/revalidate", { method: "POST" }); } catch { /* 5분 뒤 자동 반영 */ }
+  return "";
+}
+export const saveRegion = async (p: Partial<Region>) => after((await sb().rpc("store_admin_save_region", { p })).error);
+export const saveCategory = async (p: Partial<Category>) => after((await sb().rpc("store_admin_save_category", { p })).error);
+export const saveProducer = async (p: Partial<Producer>) => after((await sb().rpc("store_admin_save_producer", { p })).error);
+export const deleteCode = async (kind: "region" | "category" | "producer", id: string) => after((await sb().rpc("store_admin_delete_code", { p_kind: kind, p_id: id })).error);

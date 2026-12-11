@@ -7,21 +7,24 @@ import { addDays, kDate, kstToday } from "@/lib/subscription";
 import {
   type AdminInquiry, type AdminOrder, type AdminProduct, type AdminReview, type AdminSub, type ShipRow, type Stats,
   answerInquiry, hideReview, isAdmin, loadAdminInquiries, loadAdminOrders, loadAdminProducts, loadAdminReviews, loadAdminSubs,
-  loadShipList, loadStats, markShipped, saveProduct, shipCsv,
+  loadShipList, loadStats, markShipped, saveProduct, shipCsv, type Codes, loadCodes,
 } from "@/lib/admin";
+import CodesPanel from "./Codes";
 
-type Opt = { id: string; name: string };
-type Tab = "ship" | "products" | "subs" | "orders" | "inquiries" | "reviews";
-const TABS: [Tab, string][] = [["ship", "출고"], ["products", "상품·재고"], ["subs", "구독"], ["orders", "주문"], ["inquiries", "문의"], ["reviews", "리뷰"]];
+type Tab = "ship" | "products" | "codes" | "subs" | "orders" | "inquiries" | "reviews";
+const TABS: [Tab, string][] = [["ship", "출고"], ["products", "상품·재고"], ["codes", "기준정보"], ["subs", "구독"], ["orders", "주문"], ["inquiries", "문의"], ["reviews", "리뷰"]];
 const day = (s: string) => s.slice(0, 10).replace(/-/g, ".");
 const STATUS: Record<string, string> = { active: "구독 중", paused: "일시정지", canceled: "해지", paid: "결제 완료" };
 
-export default function Admin({ regions, categories, producers }: { regions: Opt[]; categories: Opt[]; producers: (Opt & { regionId: string })[] }) {
+export default function Admin() {
   const user = useUser();
   const [ok, setOk] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("ship");
   const [stats, setStats] = useState<Stats | null>(null);
   const refreshStats = useCallback(() => { loadStats().then(setStats); }, []);
+  const [codes, setCodes] = useState<Codes>({ regions: [], categories: [], producers: [] });
+  const reloadCodes = useCallback(async () => setCodes(await loadCodes()), []);
+  useEffect(() => { if (ok) reloadCodes(); }, [ok, reloadCodes]);
   useEffect(() => { if (user) isAdmin().then((v) => { setOk(v); if (v) refreshStats(); }); else if (user === null) setOk(false); }, [user, refreshStats]);
 
   if (user === undefined || (user && ok === null)) return <main className="page"><div className="skeleton" style={{ height: 300 }} /></main>;
@@ -49,7 +52,8 @@ export default function Admin({ regions, categories, producers }: { regions: Opt
       </div>
       <div role="tabpanel" className="section">
         {tab === "ship" && <Ships onChange={refreshStats} />}
-        {tab === "products" && <Products regions={regions} categories={categories} producers={producers} onChange={refreshStats} />}
+        {tab === "products" && <Products codes={codes} onChange={refreshStats} />}
+        {tab === "codes" && <CodesPanel codes={codes} reload={reloadCodes} />}
         {tab === "subs" && <Subs />}
         {tab === "orders" && <Orders />}
         {tab === "inquiries" && <Inquiries onChange={refreshStats} />}
@@ -109,7 +113,8 @@ function Ships({ onChange }: { onChange: () => void }) {
 }
 
 const EMPTY: Partial<AdminProduct> = { id: "", name: "", weight: "", price: 0, shipping_fee: 0, stock: 0, cycles: ["biweekly"], summary: "", storage: "", free_shipping_note: "", active: false, popular: false };
-function Products({ regions, categories, producers, onChange }: { regions: Opt[]; categories: Opt[]; producers: (Opt & { regionId: string })[]; onChange: () => void }) {
+function Products({ codes, onChange }: { codes: Codes; onChange: () => void }) {
+  const { regions, categories, producers } = codes;
   const [list, setList] = useState<AdminProduct[] | null>(null);
   const [edit, setEdit] = useState<Partial<AdminProduct> | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -131,7 +136,7 @@ function Products({ regions, categories, producers, onChange }: { regions: Opt[]
     <>
       <div className="rowBetween" style={{ marginBottom: 10 }}>
         <span className="caption">{list ? `${list.length}개 상품 · 판매 중 ${list.filter((p) => p.active).length}` : ""}</span>
-        <button className="btn btnSecondary btnSm" onClick={() => { setEdit({ ...EMPTY, region_id: regions[0]?.id, category_id: categories[0]?.id, producer_id: producers[0]?.id }); setIsNew(true); }}>+ 새 상품</button>
+        <button className="btn btnSecondary btnSm" onClick={() => { setEdit({ ...EMPTY, region_id: regions[0]?.id, category_id: categories[0]?.id, producer_id: producers.find((x) => x.region_id === regions[0]?.id)?.id ?? "" }); setIsNew(true); }}>+ 새 상품</button>
       </div>
       <div aria-live="polite">{toast && <p className="okText">{toast}</p>}</div>
       {err && !edit && <p className="errText" role="alert">{err}</p>}
@@ -145,9 +150,11 @@ function Products({ regions, categories, producers, onChange }: { regions: Opt[]
             <label>구독 배송비(원)<input className="input num" inputMode="numeric" value={edit.shipping_fee} onChange={(e) => set("shipping_fee", Number(e.target.value.replace(/\D/g, "")))} /></label>
             <label>재고<input className="input num" inputMode="numeric" value={edit.stock} onChange={(e) => set("stock", Number(e.target.value.replace(/\D/g, "")))} /></label>
             {isNew && <>
-              <label>지역<select className="input" value={edit.region_id} onChange={(e) => set("region_id", e.target.value)}>{regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+              <label>지역<select className="input" value={edit.region_id} onChange={(e) => { const rid = e.target.value; setEdit((x) => ({ ...x, region_id: rid, producer_id: producers.find((p) => p.region_id === rid)?.id ?? "" })); }}>{regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
               <label>분류<select className="input" value={edit.category_id} onChange={(e) => set("category_id", e.target.value)}>{categories.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-              <label>생산자<select className="input" value={edit.producer_id} onChange={(e) => set("producer_id", e.target.value)}>{producers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+              <label>생산자<select className="input" value={edit.producer_id} onChange={(e) => set("producer_id", e.target.value)}>
+                {producers.filter((r) => r.region_id === edit.region_id).length === 0 && <option value="">이 지역 생산자 없음 · 기준정보에서 추가</option>}
+                {producers.filter((r) => r.region_id === edit.region_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
             </>}
           </div>
           <span className="caption" style={{ display: "block", marginTop: 10 }}>배송 주기</span>
