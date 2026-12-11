@@ -40,3 +40,17 @@ export async function getCatalog(): Promise<Catalog> {
     return { regions: REGIONS, categories: CATEGORIES, producers: PRODUCERS, products: PRODUCTS, source: "fallback" };
   }
 }
+
+export type HomeReview = { id: string; product_id: string; author_name: string; rating: number; body: string };
+/** 홈 '구독자 후기': 운영자가 홈에 건 후기(최대 6개). 없으면 별점 4 이상 최근 후기 3개. */
+export async function getHomeReviews(): Promise<{ list: HomeReview[]; picked: boolean }> {
+  const cols = "id,product_id,author_name,rating,body";
+  try {
+    const f = await sb.from("store_reviews").select(cols).eq("featured", true).eq("hidden", false).order("created_at", { ascending: false }).limit(6);
+    if (!f.error && f.data.length) return { list: f.data as HomeReview[], picked: true };
+    const r = await sb.from("store_reviews").select(cols).eq("hidden", false).gte("rating", 4).order("created_at", { ascending: false }).limit(3);
+    return { list: r.error ? [] : (r.data as HomeReview[]), picked: false };
+  } catch {
+    return { list: [], picked: false };
+  }
+}

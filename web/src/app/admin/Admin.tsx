@@ -6,7 +6,7 @@ import { useUser } from "@/lib/useUser";
 import { addDays, kDate, kstToday } from "@/lib/subscription";
 import {
   type AdminInquiry, type AdminOrder, type AdminProduct, type AdminReview, type AdminSub, type ShipRow, type Stats,
-  answerInquiry, hideReview, isAdmin, loadAdminInquiries, loadAdminOrders, loadAdminProducts, loadAdminReviews, loadAdminSubs,
+  answerInquiry, hideReview, featureReview, isAdmin, loadAdminInquiries, loadAdminOrders, loadAdminProducts, loadAdminReviews, loadAdminSubs,
   loadShipList, loadStats, markShipped, markDelayed, saveProduct, shipCsv, type Codes, loadCodes,
 } from "@/lib/admin";
 import CodesPanel from "./Codes";
@@ -302,18 +302,40 @@ function Inquiries({ onChange }: { onChange: () => void }) {
 
 function Reviews() {
   const [list, setList] = useState<AdminReview[] | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+  const [only, setOnly] = useState(false);
   const load = useCallback(async () => setList(await loadAdminReviews()), []);
   useEffect(() => { load(); }, [load]);
-  return list === null ? <div className="skeleton" style={{ height: 120 }} /> : list.length === 0 ? <div className="card empty"><b>리뷰가 없어요</b></div> : (
-    <ul className="postList">{list.map((r) => (
-      <li key={r.id} className={`card post${r.hidden ? " subOff" : ""}`}>
-        <div className="rowBetween"><span><span className="stars">{"★★★★★".slice(0, r.rating)}</span> <b>{r.author_name}</b></span><span className="caption num">{day(r.created_at)}</span></div>
-        <p className="postBody">{r.body}</p>
-        <div className="rowBetween" style={{ marginTop: 6 }}>
-          <Link href={`/products/${r.product_id}`} className="caption">상품 보기</Link>
-          <button className="btn btnSecondary btnSm" onClick={async () => { await hideReview(r.id, !r.hidden); load(); }}>{r.hidden ? "다시 보이기" : "숨기기"}</button>
-        </div>
-      </li>
-    ))}</ul>
+  async function act(id: string, f: () => Promise<string>) {
+    setBusy(id); setErr(""); const e = await f(); setBusy("");
+    if (e) setErr(e); else load();
+  }
+  if (list === null) return <div className="skeleton" style={{ height: 120 }} />;
+  const featured = list.filter((r) => r.featured).length;
+  const shown = (only ? list.filter((r) => r.featured) : list).slice().sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+  return (
+    <>
+      <div className="rowBetween" style={{ marginBottom: 10 }}>
+        <span className="caption">홈 &lsquo;구독자 후기&rsquo;에 건 후기 <b className="num">{featured}</b>/6 · 안 걸면 별점 4 이상 최근 후기 3개가 보여요</span>
+        <button className="chip" aria-pressed={only} onClick={() => setOnly(!only)}>홈에 건 것만</button>
+      </div>
+      {err && <p className="errText" role="alert">{err}</p>}
+      {shown.length === 0 ? <div className="card empty"><b>{only ? "홈에 건 후기가 없어요" : "리뷰가 없어요"}</b>{!only && "손님이 상품 화면 '후기' 탭에서 쓴 후기가 여기에 모여요."}</div> : (
+        <ul className="postList">{shown.map((r) => (
+          <li key={r.id} className={`card post${r.hidden ? " subOff" : ""}`}>
+            <div className="rowBetween"><span><span className="stars">{"★★★★★".slice(0, r.rating)}</span> <b>{r.author_name}</b>{r.featured && <span className="pill pillGreen">홈에 걸림</span>}</span><span className="caption num">{day(r.created_at)}</span></div>
+            <p className="postBody">{r.body}</p>
+            <div className="rowBetween" style={{ marginTop: 6 }}>
+              <Link href={`/products/${r.product_id}`} className="caption">상품 보기</Link>
+              <span className="btnRow" style={{ gap: 6 }}>
+                {!r.hidden && <button className={`btn btnSm ${r.featured ? "btnSecondary" : "btnPrimary"}`} disabled={busy === r.id} onClick={() => act(r.id, () => featureReview(r.id, !r.featured))}>{r.featured ? "홈에서 내리기" : "홈에 걸기"}</button>}
+                <button className="btn btnSecondary btnSm" disabled={busy === r.id} onClick={() => act(r.id, () => hideReview(r.id, !r.hidden))}>{r.hidden ? "다시 보이기" : "숨기기"}</button>
+              </span>
+            </div>
+          </li>
+        ))}</ul>
+      )}
+    </>
   );
 }

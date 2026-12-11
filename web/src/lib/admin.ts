@@ -70,15 +70,25 @@ export async function answerInquiry(id: string, answer: string) {
   const { error } = await sb().rpc("store_admin_answer", { p_id: id, p_answer: answer });
   return error ? msg(error) : "";
 }
-export type AdminReview = { id: string; product_id: string; author_name: string; rating: number; body: string; hidden: boolean; created_at: string };
+export type AdminReview = { id: string; product_id: string; author_name: string; rating: number; body: string; hidden: boolean; featured?: boolean; created_at: string };
 export async function loadAdminReviews() {
-  const { data, error } = await sb().from("store_reviews").select("id,product_id,author_name,rating,body,hidden,created_at").order("created_at", { ascending: false }).limit(200);
-  return error ? [] : (data as AdminReview[]);
+  const q = (cols: string) => sb().from("store_reviews").select(cols).order("created_at", { ascending: false }).limit(200);
+  let r = await q("id,product_id,author_name,rating,body,hidden,featured,created_at");
+  if (r.error) r = await q("id,product_id,author_name,rating,body,hidden,created_at"); // 8단계 SQL 적용 전
+  return r.error ? [] : (r.data as unknown as AdminReview[]);
 }
 export async function hideReview(id: string, hidden: boolean) {
   const { error } = await sb().rpc("store_admin_hide_review", { p_id: id, p_hidden: hidden });
+  if (!error) await refreshPublic();
   return error ? msg(error) : "";
 }
+/** 홈 '구독자 후기'에 걸기 / 내리기 (최대 6개) */
+export async function featureReview(id: string, on: boolean) {
+  const { error } = await sb().rpc("store_admin_feature_review", { p_id: id, p_on: on });
+  if (!error) await refreshPublic();
+  return error ? msg(error) : "";
+}
+async function refreshPublic() { try { await fetch("/api/revalidate", { method: "POST" }); } catch { /* 5분 뒤 자동 반영 */ } }
 
 // ───────── 기준정보: 지역 · 분류 · 생산자
 export type Region = { id: string; name: string; en: string; sort: number };

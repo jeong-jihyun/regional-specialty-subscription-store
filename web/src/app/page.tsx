@@ -3,19 +3,13 @@ import { storyText } from "@/lib/richtext";
 import ProductCard from "@/components/ProductCard";
 import Photo, { photoOf } from "@/components/Photo";
 import { producerOf, inSeason, regionOf, won, productOf, CYCLE_LABEL } from "@/lib/catalog";
-import { getCatalog } from "@/lib/data";
+import { getCatalog, getHomeReviews } from "@/lib/data";
 import { kstMonth } from "@/lib/time";
 
 export const revalidate = 300;
 
-const REVIEWS = [
-  { who: "김*연", product: "jeju-hallabong", stars: 5, text: "박스 열자마자 향이 확 올라와요. 크기도 고르고 상한 것 없이 왔어요." },
-  { who: "박*호", product: "jn-rice", stars: 5, text: "도정일이 박스에 적혀 있어서 믿음이 갑니다. 매달 알아서 오니 편해요." },
-  { who: "이*진", product: "gb-apple", stars: 4, text: "가정용이라 모양은 제각각이지만 맛은 최고. 다음 회차는 격주로 바꿨어요." },
-];
-
 export default async function Home() {
-  const c = await getCatalog();
+  const [c, rv] = await Promise.all([getCatalog(), getHomeReviews()]);
   const { products: PRODUCTS, producers: PRODUCERS, regions: REGIONS } = c;
   const month = kstMonth();
   const seasonal = PRODUCTS.filter((p) => inSeason(p, month) && p.seasonMonths.length < 12).slice(0, 4);
@@ -83,19 +77,23 @@ export default async function Home() {
       </div>
 
       <section className="section" aria-labelledby="review-title">
-        <div className="sectionHead"><h2 id="review-title">구독자 후기</h2><span>예시 후기</span></div>
-        <div className="hscroll">
-          {REVIEWS.map((r) => (
-            <article key={r.who} className="card review">
-              <span className="stars" aria-label={`별점 ${r.stars}점`}>{"★".repeat(r.stars)}{"☆".repeat(5 - r.stars)}</span>
-              <p style={{ marginTop: 6 }}>{r.text}</p>
-              <p className="caption" style={{ marginTop: 8 }}>{r.who} · {productOf(c, r.product)?.name}</p>
-            </article>
-          ))}
-        </div>
+        <div className="sectionHead"><h2 id="review-title">구독자 후기</h2><span>{rv.picked ? "운영자 추천 후기" : "최근 후기"}</span></div>
+        {rv.list.length === 0 ? (
+          <div className="card empty"><b>아직 후기가 없어요</b>상품을 받아 보신 분들의 후기가 여기에 보여요.</div>
+        ) : (
+          <div className="hscroll">
+            {rv.list.map((r) => (
+              <Link key={r.id} href={`/products/${r.product_id}`} className="card review">
+                <span className="stars" aria-label={`별점 ${r.rating}점`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                <p className="reviewBody" style={{ marginTop: 6 }}>{r.body}</p>
+                <p className="caption ellipsis" style={{ marginTop: 8 }}>{r.author_name} · {productOf(c, r.product_id)?.name ?? "상품"}</p>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
-      <p className="notice">※ 상품·가격·생산자·후기는 화면 확인용 예시 데이터입니다. 실제 판매·결제가 이뤄지지 않습니다.</p>
+      <p className="notice">※ 시범 운영 중인 사이트입니다. 실제 판매·결제가 이뤄지지 않습니다.</p>
     </main>
   );
 }

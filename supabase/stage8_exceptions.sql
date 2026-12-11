@@ -199,3 +199,32 @@ begin
 end $$;
 revoke all on function public.store_admin_mark_shipped(text,uuid,date) from public, anon;
 grant execute on function public.store_admin_mark_shipped(text,uuid,date) to authenticated;
+
+-- ───────── 4. 홈 '구독자 후기': 운영자가 실제 후기 중 골라 홈에 건다
+alter table public.store_reviews add column if not exists featured boolean not null default false;
+
+create or replace function public.store_admin_feature_review(p_id uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare r store_reviews;
+begin
+  perform store_admin_guard();
+  select * into r from store_reviews where id = p_id;
+  if not found then raise exception '후기를 찾을 수 없어요' using errcode = '22023'; end if;
+  if coalesce(p_on, true) then
+    if r.hidden then raise exception '숨긴 후기는 홈에 걸 수 없어요' using errcode = '22023'; end if;
+    if (select count(*) from store_reviews where featured and id <> p_id) >= 6 then raise exception '홈에는 6개까지 걸 수 있어요. 하나를 내린 뒤 걸어 주세요' using errcode = '22023'; end if;
+  end if;
+  update store_reviews set featured = coalesce(p_on, true) where id = p_id;
+end $$;
+revoke all on function public.store_admin_feature_review(uuid,boolean) from public, anon;
+grant execute on function public.store_admin_feature_review(uuid,boolean) to authenticated;
+
+-- 숨기면 홈에서도 내린다
+create or replace function public.store_admin_hide_review(p_id uuid, p_hidden boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform store_admin_guard();
+  update store_reviews set hidden = coalesce(p_hidden, true), featured = case when coalesce(p_hidden, true) then false else featured end where id = p_id;
+end $$;
+revoke all on function public.store_admin_hide_review(uuid,boolean) from public, anon;
+grant execute on function public.store_admin_hide_review(uuid,boolean) to authenticated;
