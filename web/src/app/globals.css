@@ -440,3 +440,18 @@ select.input { appearance: auto; }
 .newDot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--error); margin-right: 6px; vertical-align: middle; }
 .noticeItem:hover { border-color: var(--forest); }
 .reviewHead .btn { flex: 0 0 auto; white-space: nowrap; }
+/* ── 7단계: 운영자 화면 ── */
+.statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat { display: grid; gap: 2px; padding: 14px; text-align: left; color: inherit; cursor: pointer; }
+.stat b { font-size: 26px; }
+.warnNum { color: var(--error); }
+.adminTabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.adminTabs button { flex: 0 0 auto; padding: 10px 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.adminTabs button[aria-selected="true"] { color: var(--forest); border-bottom-color: var(--forest); }
+.btnSm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.dateNav .iconBtn { font-size: 24px; }
+.formGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.formGrid label, .formFull { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.formFull { margin-top: 8px; }
+.adminLink span { color: var(--forest); font-weight: 700; }
+@media (min-width: 768px) { .statGrid { grid-template-columns: repeat(4, 1fr); } .formGrid { grid-template-columns: repeat(3, 1fr); } }

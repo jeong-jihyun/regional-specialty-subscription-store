@@ -1,0 +1,77 @@
+"use client";
+// 7단계: 운영자 화면 호출. 모든 쓰기는 서버 함수가 운영자인지 다시 확인한다.
+import { supabaseBrowser } from "./supabase/client";
+
+const sb = () => supabaseBrowser();
+const msg = (e: { message?: string }) => e.message || "처리하지 못했어요. 다시 시도해 주세요.";
+
+export async function isAdmin() {
+  const { data, error } = await sb().rpc("store_is_admin");
+  return !error && data === true;
+}
+export type Stats = { active_subs: number; paused_subs: number; today_ship: number; tomorrow_ship: number; open_inquiries: number; orders_7d: number; low_stock: number };
+export async function loadStats() {
+  const { data, error } = await sb().rpc("store_admin_stats");
+  return error ? null : (data as Stats);
+}
+
+export type ShipRow = { kind: "sub" | "order"; ref_id: string; code: string; product: string; qty: number | null; recipient: string; phone: string; address: string; memo: string | null; shipped_at: string | null };
+export async function loadShipList(date: string) {
+  const { data, error } = await sb().rpc("store_admin_ship_list", { p_date: date });
+  return error ? { list: [] as ShipRow[], error: msg(error) } : { list: data as ShipRow[], error: "" };
+}
+export async function markShipped(r: ShipRow, date: string) {
+  const { error } = await sb().rpc("store_admin_mark_shipped", { p_kind: r.kind, p_ref: r.ref_id, p_date: date });
+  return error ? msg(error) : "";
+}
+/** 엑셀에서 바로 열리는 CSV (한글 깨짐 방지 BOM 포함) */
+export function shipCsv(rows: ShipRow[], date: string) {
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = ["출고일", "구분", "번호", "상품", "수량", "받는 사람", "연락처", "주소", "배송 메모", "출고 완료"];
+  const body = rows.map((r) => [date, r.kind === "sub" ? "정기구독" : "1회 구매", r.code, r.product, r.qty ?? "", r.recipient, r.phone, r.address, r.memo ?? "", r.shipped_at ? "완료" : ""].map(esc).join(","));
+  return "﻿" + [head.map(esc).join(","), ...body].join("\r\n");
+}
+
+export type AdminProduct = {
+  id: string; name: string; region_id: string; category_id: string; producer_id: string; weight: string; price: number; shipping_fee: number;
+  free_shipping_note: string | null; cycles: string[]; summary: string; storage: string; popular: boolean; active: boolean; stock: number; sort: number;
+};
+export async function loadAdminProducts() {
+  const { data, error } = await sb().from("store_products").select("*").order("sort");
+  return error ? [] : (data as AdminProduct[]);
+}
+export async function saveProduct(p: Partial<AdminProduct>) {
+  const { error } = await sb().rpc("store_admin_save_product", { p });
+  if (error) return msg(error);
+  try { await fetch("/api/revalidate", { method: "POST" }); } catch { /* 5분 뒤 자동 반영 */ }
+  return "";
+}
+
+export type AdminSub = { id: string; code: string; product_name: string; cycle: string; qty: number; amount: number; status: string; next_ship: string; cancel_at: string | null; address: { recipient: string; label: string }; created_at: string };
+export async function loadAdminSubs() {
+  const { data, error } = await sb().from("store_subscriptions").select("id,code,product_name,cycle,qty,amount,status,next_ship,cancel_at,address,created_at").order("created_at", { ascending: false }).limit(200);
+  return error ? [] : (data as AdminSub[]);
+}
+export type AdminOrder = { id: string; code: string; items: { name: string; qty: number }[]; amount: number; status: string; ship_date: string; address: { recipient: string }; created_at: string };
+export async function loadAdminOrders() {
+  const { data, error } = await sb().from("store_orders").select("id,code,items,amount,status,ship_date,address,created_at").order("created_at", { ascending: false }).limit(200);
+  return error ? [] : (data as AdminOrder[]);
+}
+export type AdminInquiry = { id: string; kind: string; product_id: string | null; category: string; author_name: string; title: string; body: string; is_secret: boolean; answer: string | null; created_at: string };
+export async function loadAdminInquiries() {
+  const { data, error } = await sb().from("store_inquiries").select("*").order("answered_at", { ascending: true, nullsFirst: true }).order("created_at", { ascending: false }).limit(200);
+  return error ? [] : (data as AdminInquiry[]);
+}
+export async function answerInquiry(id: string, answer: string) {
+  const { error } = await sb().rpc("store_admin_answer", { p_id: id, p_answer: answer });
+  return error ? msg(error) : "";
+}
+export type AdminReview = { id: string; product_id: string; author_name: string; rating: number; body: string; hidden: boolean; created_at: string };
+export async function loadAdminReviews() {
+  const { data, error } = await sb().from("store_reviews").select("id,product_id,author_name,rating,body,hidden,created_at").order("created_at", { ascending: false }).limit(200);
+  return error ? [] : (data as AdminReview[]);
+}
+export async function hideReview(id: string, hidden: boolean) {
+  const { error } = await sb().rpc("store_admin_hide_review", { p_id: id, p_hidden: hidden });
+  return error ? msg(error) : "";
+}

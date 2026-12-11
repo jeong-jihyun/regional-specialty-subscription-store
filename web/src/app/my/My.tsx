@@ -6,11 +6,14 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { loginMethod, useUser } from "@/lib/useUser";
 import { formatPhone, isPhone } from "@/lib/format";
 import Icon from "@/components/Icon";
+import { isAdmin } from "@/lib/admin";
 
 export type Address = { id: string; label: string; recipient: string; phone: string; zip: string; addr1: string; addr2: string; memo: string; is_default: boolean };
 
 export default function My() {
   const user = useUser();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => { if (user) isAdmin().then(setAdmin); }, [user]);
   const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -103,6 +106,7 @@ export default function My() {
       )}
 
       <section className="section card menuList" aria-label="메뉴">
+        {admin && <Link href="/admin" className="adminLink"><span>운영자 화면</span><Icon name="back" size={16} /></Link>}
         <Link href="/subscriptions"><span>구독 관리</span><Icon name="back" size={16} /></Link>
         <Link href="/orders"><span>주문 내역</span><Icon name="back" size={16} /></Link>
         <Link href="/deliveries"><span>배송 일정</span><Icon name="back" size={16} /></Link>
