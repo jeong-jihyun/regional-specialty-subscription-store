@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { onNoticeChange, unreadCount } from "@/lib/community";
+import { useUser } from "@/lib/useUser";
 import Icon from "./Icon";
 
 export const TABS = [
@@ -14,6 +17,24 @@ export const TABS = [
 function isActive(path: string, href: string) {
   if (href === "/") return path === "/";
   return path.startsWith(href) || (href === "/browse" && path.startsWith("/products"));
+}
+
+function Bell() {
+  const user = useUser();
+  const path = usePathname();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!user) { setN(0); return; }
+    const load = () => unreadCount().then(setN);
+    load();
+    return onNoticeChange(load);
+  }, [user, path]);
+  if (!user) return null;
+  return (
+    <Link href="/notifications" className="iconBtn bellBtn" aria-label={n ? `알림 ${n}개 안 읽음` : "알림"}>
+      <Icon name="bell" />{n > 0 && <span className="badge num">{n > 9 ? "9+" : n}</span>}
+    </Link>
+  );
 }
 
 export function TopBar() {
@@ -32,6 +53,7 @@ export function TopBar() {
         </nav>
         <div className="topActions">
           <Link href="/browse?focus=1" className="iconBtn" aria-label="검색"><Icon name="search" /></Link>
+          <Bell />
           <Link href="/cart" className="iconBtn" aria-label="장바구니"><Icon name="cart" /></Link>
         </div>
       </div>

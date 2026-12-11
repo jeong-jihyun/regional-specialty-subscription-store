@@ -6,6 +6,7 @@ import { kstMonth } from "@/lib/time";
 import Icon from "@/components/Icon";
 import Photo, { photoOf } from "@/components/Photo";
 import CyclePicker from "./CyclePicker";
+import Community from "./Community";
 import ProductCard from "@/components/ProductCard";
 
 export const revalidate = 300;
@@ -75,6 +76,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </div>
         </article>
       </section>
+
+      <Community productId={p.id} />
 
       {more.length > 0 && (
         <section className="section">

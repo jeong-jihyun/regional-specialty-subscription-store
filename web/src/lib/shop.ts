@@ -68,14 +68,14 @@ export function oneTimeShipDate(today: string) {
 
 export type Order = {
   id: string; code: string; items: { product_id: string; name: string; weight: string; price: number; qty: number }[];
-  items_total: number; shipping_fee: number; amount: number; ship_date: string; pay_method: PayMethod;
+  items_total: number; shipping_fee: number; amount: number; discount?: number; coupon_code?: string | null; ship_date: string; pay_method: PayMethod;
   status: "paid" | "canceled"; address: { label: string; recipient: string; addr1?: string }; created_at: string; canceled_at: string | null;
 };
 const missing = (e: { code?: string; message?: string }) => ["42P01", "PGRST202", "PGRST205", "42883"].includes(e.code ?? "") || /could not find/i.test(e.message ?? "");
 const msg = (e: { code?: string; message?: string }) => (missing(e) ? "주문 기능을 준비 중이에요. (서버 설정 전)" : e.message || "처리하지 못했어요. 다시 시도해 주세요.");
 
-export async function placeOrder(lines: CartLine[], addressId: string, pay: PayMethod) {
-  const { data, error } = await supabaseBrowser().rpc("store_place_order", { p_items: lines, p_address: addressId, p_pay_method: pay, p_agree: true });
+export async function placeOrder(lines: CartLine[], addressId: string, pay: PayMethod, coupon?: string) {
+  const { data, error } = await supabaseBrowser().rpc("store_place_order", { p_items: lines, p_address: addressId, p_pay_method: pay, p_agree: true, p_coupon: coupon ?? null });
   if (error) return { error: msg(error) };
   notify();
   return { done: (Array.isArray(data) ? data[0] : data) as { code: string; amount: number; ship_date: string } };

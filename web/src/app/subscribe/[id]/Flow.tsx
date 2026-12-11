@@ -11,9 +11,10 @@ import {
 import type { Address } from "@/app/my/My";
 import Icon from "@/components/Icon";
 import Photo from "@/components/Photo";
+import { type Coupon, benefit, discountOf, loadMyCoupons, usable } from "@/lib/community";
 
 type Draft = { cycle: Cycle; qty: number; first: string; addressId: string; pay: PayMethod | ""; testFail: boolean; step: number };
-type Done = { code: string; next_ship: string; next_charge: string; amount: number };
+type Done = { code: string; next_ship: string; next_charge: string; amount: number; first_discount?: number };
 const STEPS = ["주기·첫 배송일", "배송지", "결제수단", "동의·신청"];
 const key = (id: string) => `sj-sub-draft-${id}`;
 
@@ -28,6 +29,8 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState<"" | "run" | "ok" | "fail">("");
   const [done, setDone] = useState<Done | null>(null);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [coupon, setCoupon] = useState("");
 
   // 배송지 등록 후 돌아와도 고른 내용이 남도록 (이 기기 이 탭에서만)
   useEffect(() => {
@@ -45,10 +48,14 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
     setD((x) => (x.addressId && list.some((a) => a.id === x.addressId)) ? x : { ...x, addressId: list[0]?.id ?? "" });
   }, []);
   useEffect(() => { if (user) loadAddrs(); }, [user, loadAddrs]);
+  useEffect(() => { if (user) loadMyCoupons().then((r) => setCoupons(r.list)); }, [user]);
 
   const set = (v: Partial<Draft>) => { setErr(""); setD((x) => ({ ...x, ...v })); };
   const go = (step: number) => { setErr(""); setD((x) => ({ ...x, step })); window.scrollTo({ top: 0 }); };
   const amount = p.price * d.qty + p.shippingFee;
+  const okCoupons = usable(coupons, "first_sub", amount);
+  const picked = okCoupons.find((c) => c.code === coupon);
+  const firstDiscount = discountOf(picked, amount);
   const addr = addrs?.find((a) => a.id === d.addressId);
   const back = `/subscribe/${p.id}`;
 
@@ -97,7 +104,7 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
     setBusy(true); setErr("");
     const { data, error } = await supabaseBrowser().rpc("store_create_subscription", {
       p_product: p.id, p_cycle: d.cycle, p_qty: d.qty, p_first_ship: d.first, p_address: d.addressId,
-      p_pay_method: d.pay, p_test_fail: d.testFail, p_agree_terms: agree.terms && agree.privacy, p_agree_billing: agree.billing,
+      p_pay_method: d.pay, p_test_fail: d.testFail, p_agree_terms: agree.terms && agree.privacy, p_agree_billing: agree.billing, p_coupon: picked?.code ?? null,
     });
     setBusy(false);
     if (error) {
@@ -198,6 +205,19 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
 
           {d.step === 3 && (
             <section aria-labelledby="g-title">
+              {okCoupons.length > 0 && (
+                <div style={{ marginBottom: 20 }}>
+                  <div className="sectionHead"><h2 id="cp-title">쿠폰</h2><span>첫 회차에 적용</span></div>
+                  <div role="radiogroup" aria-labelledby="cp-title" style={{ display: "grid", gap: 8 }}>
+                    <button role="radio" aria-checked={!picked} className="option" onClick={() => setCoupon("")}><span className="radioDot" aria-hidden /><b>쿠폰 안 씀</b></button>
+                    {okCoupons.map((c) => (
+                      <button key={c.code} role="radio" aria-checked={picked?.code === c.code} className="option" onClick={() => setCoupon(c.code)}>
+                        <span className="radioDot" aria-hidden /><span style={{ minWidth: 0 }}><b>{c.title}</b><span className="caption" style={{ display: "block" }}>{benefit(c)} · −{won(discountOf(c, amount))}</span></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="sectionHead"><h2 id="g-title">약관 동의</h2></div>
               <div className="card agreeList">
                 <label className="agreeAll"><input type="checkbox" checked={agree.terms && agree.privacy && agree.billing}
@@ -232,6 +252,7 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
               <div><span>상품 금액</span><b className="num">{won(p.price * d.qty)}</b></div>
               <div><span>배송비</span><b className="num">{p.shippingFee ? won(p.shippingFee) : "무료"}</b></div>
               <div className="total"><span>회차당 결제</span><b className="num">{won(amount)}</b></div>
+              {firstDiscount > 0 && <div><span>첫 회차 쿠폰 할인</span><b className="num">−{won(firstDiscount)} → {won(amount - firstDiscount)}</b></div>}
             </div>
           </section>
         </aside>
@@ -288,7 +309,8 @@ function Complete({ p, d, done, addr }: { p: Product; d: Draft; done: Done; addr
           <div><span>상품</span><b>{p.name} × {d.qty}</b></div>
           <div><span>주기</span><b>{CYCLE_LABEL[d.cycle]}</b></div>
           <div><span>첫 출고일</span><b>{kDate(done.next_ship)}</b></div>
-          <div><span>다음 결제일</span><b>{kDate(done.next_charge)} · {won(done.amount)}</b></div>
+          <div><span>다음 결제일</span><b>{kDate(done.next_charge)} · {won(done.amount - (done.first_discount ?? 0))}</b></div>
+          {(done.first_discount ?? 0) > 0 && <div><span>첫 회차 쿠폰 할인</span><b>−{won(done.first_discount!)} (2회차부터 {won(done.amount)})</b></div>}
           <div><span>변경·건너뛰기 마감</span><b>{kDate(changeDeadline(done.next_ship))}까지</b></div>
           <div><span>배송지</span><b>{addr ? `${addr.label} · ${addr.recipient}` : "-"}</b></div>
           <div><span>결제수단</span><b>{d.pay ? PAY_LABEL[d.pay] : "-"} (모의)</b></div>

@@ -53,6 +53,7 @@ export default function Orders() {
                   </ul>
                   <div className="infoList sumList" style={{ padding: 0 }}>
                     <div><span>결제</span><b>{won(o.amount)} · {PAY_LABEL[o.pay_method]} (모의)</b></div>
+                    {(o.discount ?? 0) > 0 && <div><span>쿠폰 할인</span><b>−{won(o.discount!)}</b></div>}
                     <div><span>{o.status === "canceled" ? "취소일" : "출고 예정"}</span><b>{o.status === "canceled" ? kDate((o.canceled_at ?? o.created_at).slice(0, 10)) : kDate(o.ship_date)}</b></div>
                     <div><span>배송지</span><b className="ellipsis">{o.address?.label} · {o.address?.recipient}</b></div>
                   </div>

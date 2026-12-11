@@ -414,3 +414,29 @@ select.input { appearance: auto; }
 .buy3 .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 .toastInline { max-width: var(--content); margin: 0 auto 8px; padding: 8px 12px; border-radius: 10px; background: var(--tint-green); color: var(--forest); font-size: 13px; font-weight: 600; text-align: center; }
 .toastInline a { color: inherit; text-decoration: underline; }
+/* ── 6단계: 리뷰·문의·쿠폰·알림 ── */
+.segTabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.segTabs button { padding: 12px 0; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; }
+.segTabs button[aria-selected="true"] { color: var(--forest); border-bottom-color: var(--forest); }
+.reviewHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.reviewAvg { font-size: 24px; margin-right: 6px; }
+.stars { color: #e7a94b; letter-spacing: 1px; }
+.starsOff { color: #dfe2da; }
+.postList { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+.post { padding: 14px 16px; display: block; color: inherit; text-decoration: none; }
+.postBody { margin-top: 6px; font-size: 14px; line-height: 21px; white-space: pre-wrap; word-break: break-word; }
+.answerBox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--tint-green); font-size: 14px; line-height: 20px; }
+.answerBox p { margin-top: 2px; white-space: pre-wrap; }
+.starPick { display: flex; gap: 4px; margin-bottom: 8px; }
+.starPick button { font-size: 28px; color: #dfe2da; line-height: 1; padding: 2px; }
+.starPick button.on { color: #e7a94b; }
+.textarea { min-height: 110px; padding: 12px 14px; line-height: 22px; resize: vertical; }
+.codeRow { display: flex; gap: 8px; padding: 10px; }
+.codeRow .btn { flex: 0 0 auto; }
+.couponCard { padding: 16px; display: grid; gap: 2px; border-left: 4px solid var(--citrus); }
+.couponValue { font-size: 22px; color: var(--forest); }
+.bellBtn { position: relative; }
+.badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--error); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.newDot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--error); margin-right: 6px; vertical-align: middle; }
+.noticeItem:hover { border-color: var(--forest); }
+.reviewHead .btn { flex: 0 0 auto; white-space: nowrap; }

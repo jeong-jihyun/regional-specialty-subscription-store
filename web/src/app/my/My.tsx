@@ -106,7 +106,9 @@ export default function My() {
         <Link href="/subscriptions"><span>구독 관리</span><Icon name="back" size={16} /></Link>
         <Link href="/orders"><span>주문 내역</span><Icon name="back" size={16} /></Link>
         <Link href="/deliveries"><span>배송 일정</span><Icon name="back" size={16} /></Link>
-        <span className="disabled"><span>문의 · 리뷰</span><small>6단계</small></span>
+        <Link href="/my/coupons"><span>쿠폰</span><Icon name="back" size={16} /></Link>
+        <Link href="/my/inquiries"><span>문의</span><Icon name="back" size={16} /></Link>
+        <Link href="/notifications"><span>알림</span><Icon name="back" size={16} /></Link>
         <span className="disabled"><span>약관 · 개인정보 처리방침</span><small>8단계</small></span>
       </section>
       <button className="btn btnGhost btnBlock" onClick={logout}>로그아웃</button>

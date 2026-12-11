@@ -8,6 +8,7 @@ import { PAY_LABEL, type PayMethod, kDate, kstToday } from "@/lib/subscription";
 import { type CartLine, type ProductLite, cartTotals, loadCart, oneTimeShipDate, placeOrder } from "@/lib/shop";
 import type { Address } from "@/app/my/My";
 import Icon from "@/components/Icon";
+import { type Coupon, benefit, discountOf, loadMyCoupons, usable } from "@/lib/community";
 
 export default function Checkout({ products, buy }: { products: Record<string, ProductLite>; buy?: string }) {
   const user = useUser();
@@ -20,24 +21,31 @@ export default function Checkout({ products, buy }: { products: Record<string, P
   const [err, setErr] = useState("");
   const [done, setDone] = useState<{ code: string; amount: number; ship_date: string } | null>(null);
   const ship = useMemo(() => oneTimeShipDate(kstToday()), []);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [coupon, setCoupon] = useState("");
 
   useEffect(() => {
     if (!user) return;
     // 바로 구매: 그 상품 1개만 (장바구니는 그대로)
     if (buy) setLines([{ product_id: buy, qty: 1 }]);
     else loadCart(user).then((l) => setLines(l.filter((x) => products[x.product_id])));
+    loadMyCoupons().then((r) => setCoupons(r.list));
     supabaseBrowser().from("store_addresses").select("*").order("is_default", { ascending: false }).order("created_at").then(({ data }) => {
       const list = (data ?? []) as Address[]; setAddrs(list); setAddrId(list[0]?.id ?? "");
     });
   }, [user, products, buy]);
   const t = useMemo(() => cartTotals(lines ?? [], products), [lines, products]);
+  const okCoupons = usable(coupons, "order", t.items);
+  const picked = okCoupons.find((c) => c.code === coupon);
+  const disc = discountOf(picked, t.items);
+  const pay_total = t.total - disc;
 
   async function submit() {
     if (!addrId) return setErr("배송지를 선택해 주세요.");
     if (!pay) return setErr("결제수단을 골라 주세요.");
     if (!agree) return setErr("주문 내용을 확인하고 동의해 주세요.");
     setBusy(true); setErr("");
-    const r = await placeOrder(lines ?? [], addrId, pay);
+    const r = await placeOrder(lines ?? [], addrId, pay, picked?.code);
     setBusy(false);
     if (r.error) return setErr(r.error);
     setDone(r.done!); window.scrollTo({ top: 0 });
@@ -100,6 +108,19 @@ export default function Checkout({ products, buy }: { products: Record<string, P
             </div>
             <p className="caption" style={{ marginTop: 8 }}>카드번호 등 결제 정보는 받지도 저장하지도 않아요. 실제 결제는 일어나지 않습니다.</p>
           </section>
+          <section className="section" aria-labelledby="cp-title">
+            <div className="sectionHead"><h2 id="cp-title">쿠폰</h2><Link href="/my/coupons">코드 입력</Link></div>
+            {okCoupons.length === 0 ? <p className="caption">이 주문에 쓸 수 있는 쿠폰이 없어요.</p> : (
+              <div role="radiogroup" aria-labelledby="cp-title" style={{ display: "grid", gap: 8 }}>
+                <button role="radio" aria-checked={!picked} className="option" onClick={() => setCoupon("")}><span className="radioDot" aria-hidden /><b>쿠폰 안 씀</b></button>
+                {okCoupons.map((c) => (
+                  <button key={c.code} role="radio" aria-checked={picked?.code === c.code} className="option" onClick={() => setCoupon(c.code)}>
+                    <span className="radioDot" aria-hidden /><span style={{ minWidth: 0 }}><b>{c.title}</b><span className="caption" style={{ display: "block" }}>{benefit(c)} · −{won(discountOf(c, t.items))}</span></span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
         <aside className="subAside">
           <section className="card summary" aria-label="주문 요약">
@@ -108,7 +129,8 @@ export default function Checkout({ products, buy }: { products: Record<string, P
             </ul>
             <div className="priceBox" style={{ marginTop: 0 }}>
               <div><span>배송비</span><b className="num">{won(t.ship)}</b></div>
-              <div className="total"><span>결제 금액</span><b className="num">{won(t.total)}</b></div>
+              {disc > 0 && <div><span>쿠폰 할인</span><b className="num">−{won(disc)}</b></div>}
+              <div className="total"><span>결제 금액</span><b className="num">{won(pay_total)}</b></div>
             </div>
             <p className="caption" style={{ padding: "0 16px 14px" }}>{kDate(ship)} 출고 예정 · 출고 전날까지 취소 가능</p>
           </section>
@@ -120,7 +142,7 @@ export default function Checkout({ products, buy }: { products: Record<string, P
       </div>
       <div className="ctaBar">
         {err && <p className="errText ctaErr" role="alert">{err}</p>}
-        <div className="ctaInner"><button className="btn btnPrimary btnBlock" disabled={busy || lines === null} onClick={submit}>{busy ? "결제 중…" : `${won(t.total)} 결제하기`}</button></div>
+        <div className="ctaInner"><button className="btn btnPrimary btnBlock" disabled={busy || lines === null} onClick={submit}>{busy ? "결제 중…" : `${won(pay_total)} 결제하기`}</button></div>
       </div>
     </main>
   );

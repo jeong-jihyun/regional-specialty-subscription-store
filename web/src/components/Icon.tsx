@@ -1,4 +1,4 @@
-export type IconName = "home" | "search" | "box" | "truck" | "user" | "cart" | "back" | "leaf" | "close" | "check";
+export type IconName = "home" | "search" | "box" | "truck" | "user" | "cart" | "back" | "leaf" | "close" | "bell" | "check";
 type Name = IconName;
 const P: Record<Name, string> = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
@@ -11,6 +11,7 @@ const P: Record<Name, string> = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   leaf: "M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7",
   close: "M6 6l12 12M18 6 6 18",
+  bell: "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0",
 };
 export default function Icon({ name, size = 22 }: { name: Name; size?: number }) {
   return (
