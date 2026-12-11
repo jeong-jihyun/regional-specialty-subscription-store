@@ -43,8 +43,8 @@ export function TopBar() {
     <header className="topbar">
       <div className="topbarInner">
         <Link href="/" className="brand" aria-label="산지한입 홈">
-          <b>산지한입</b>
-          <small>LOCAL HARVEST CLUB</small>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="산지한입 LOCAL HARVEST CLUB" width={372} height={128} className="brandLogo" />
         </Link>
         <nav className="desktopNav" aria-label="주 메뉴">
           {TABS.map((t) => (
