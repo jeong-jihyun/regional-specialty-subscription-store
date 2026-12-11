@@ -113,7 +113,8 @@ export default function My() {
         <Link href="/my/coupons"><span>쿠폰</span><Icon name="back" size={16} /></Link>
         <Link href="/my/inquiries"><span>문의</span><Icon name="back" size={16} /></Link>
         <Link href="/notifications"><span>알림</span><Icon name="back" size={16} /></Link>
-        <span className="disabled"><span>약관 · 개인정보 처리방침</span><small>8단계</small></span>
+        <Link href="/terms"><span>이용약관</span><Icon name="back" size={16} /></Link>
+        <Link href="/privacy"><span>개인정보처리방침</span><Icon name="back" size={16} /></Link>
       </section>
       <button className="btn btnGhost btnBlock" onClick={logout}>로그아웃</button>
       </div>

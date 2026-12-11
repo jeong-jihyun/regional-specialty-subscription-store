@@ -497,3 +497,21 @@ select.input { appearance: auto; }
 .producerHero { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-card); overflow: hidden; background: var(--tint-green); }
 .producerStory { font-size: 15px; line-height: 25px; max-width: 720px; }
 @media (min-width: 1024px) { .producerHero { aspect-ratio: 21 / 8; } }
+
+/* 8단계 예외 상태 */
+.pBadgeOut { background: #4b4b4b; color: #fff; }
+.soldOut { font-weight: 700; color: var(--muted); white-space: nowrap; align-self: center; }
+.alertCard { background: #fdf3e1; border: 1px solid #f0d9a8; }
+.alertCard b { color: #8a5a00; }
+.legal { max-width: 760px; }
+.legal h2 { font-size: 17px; margin: 24px 0 8px; }
+.legal p, .legal li { font-size: 15px; line-height: 25px; color: var(--ink); }
+.legal ul, .legal ol { padding-left: 20px; margin: 6px 0; }
+.legal table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.legal th, .legal td { border: 1px solid var(--line, #e5e2da); padding: 8px; text-align: left; vertical-align: top; }
+.legal th { background: #f6f4ee; }
+.legalLinks { display: flex; gap: 14px; justify-content: center; padding: 20px 0 8px; font-size: 13px; color: var(--muted); }
+.legalLinks a { color: inherit; }
+.soldRow { display: flex; gap: 12px; align-items: center; }
+.soldRow .btn { flex: 1; }
+.legalFoot { padding-bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom)); }

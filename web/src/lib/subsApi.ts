@@ -31,3 +31,28 @@ export async function loadEvents(id: string): Promise<SubEvent[]> {
     .eq("subscription_id", id).order("created_at", { ascending: false }).limit(20);
   return error ? [] : (data as SubEvent[]);
 }
+
+/** 결제 실패한 회차를 다른 수단으로 다시 결제(모의) */
+export async function retryPayment(id: string, method: string): Promise<{ sub?: Sub; error?: string }> {
+  const { data, error } = await supabaseBrowser().rpc("store_retry_payment", { p_id: id, p_method: method });
+  if (error) return { error: missing(error) ? "다시 결제 기능을 준비 중이에요. (서버 설정 전)" : error.message || "결제하지 못했어요. 다시 시도해 주세요." };
+  return { sub: data as Sub };
+}
+
+export type Delay = { kind: "sub" | "order"; ref_id: string; ship_date: string; reason: string };
+/** 내 배송 지연 안내 (운영자가 적은 사유) */
+export async function loadDelays(): Promise<Delay[]> {
+  const { data, error } = await supabaseBrowser().from("store_ship_delays").select("kind,ref_id,ship_date,reason");
+  return error ? [] : (data as Delay[]);
+}
+
+/** 재입고 알림 신청 여부 / 신청·취소 */
+export async function restockState(productId: string): Promise<boolean> {
+  const { data } = await supabaseBrowser().from("store_restock_alerts").select("product_id").eq("product_id", productId).is("notified_at", null).maybeSingle();
+  return !!data;
+}
+export async function setRestock(productId: string, on: boolean): Promise<{ on?: boolean; error?: string }> {
+  const { data, error } = await supabaseBrowser().rpc("store_restock_request", { p_product: productId, p_on: on });
+  if (error) return { error: missing(error) ? "재입고 알림을 준비 중이에요. (서버 설정 전)" : error.message || "처리하지 못했어요." };
+  return { on: data as boolean };
+}

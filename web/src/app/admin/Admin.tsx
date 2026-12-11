@@ -7,7 +7,7 @@ import { addDays, kDate, kstToday } from "@/lib/subscription";
 import {
   type AdminInquiry, type AdminOrder, type AdminProduct, type AdminReview, type AdminSub, type ShipRow, type Stats,
   answerInquiry, hideReview, isAdmin, loadAdminInquiries, loadAdminOrders, loadAdminProducts, loadAdminReviews, loadAdminSubs,
-  loadShipList, loadStats, markShipped, saveProduct, shipCsv, type Codes, loadCodes,
+  loadShipList, loadStats, markShipped, markDelayed, saveProduct, shipCsv, type Codes, loadCodes,
 } from "@/lib/admin";
 import CodesPanel from "./Codes";
 import ImagePick from "./ImagePick";
@@ -71,12 +71,19 @@ function Ships({ onChange }: { onChange: () => void }) {
   const [rows, setRows] = useState<ShipRow[] | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
+  const [delayFor, setDelayFor] = useState("");
+  const [reason, setReason] = useState("");
   const load = useCallback(async () => { setRows(null); const r = await loadShipList(date); setRows(r.list); setErr(r.error); }, [date]);
   useEffect(() => { load(); }, [load]);
   async function mark(r: ShipRow) {
     setBusy(r.ref_id); const e = await markShipped(r, date); setBusy("");
     if (e) return setErr(e);
     load(); onChange();
+  }
+  async function delay(r: ShipRow, text: string) {
+    setBusy(r.ref_id); const e = await markDelayed(r, date, text); setBusy("");
+    if (e) return setErr(e);
+    setDelayFor(""); load();
   }
   function download() {
     const blob = new Blob([shipCsv(rows ?? [], date)], { type: "text/csv;charset=utf-8" });
@@ -100,16 +107,30 @@ function Ships({ onChange }: { onChange: () => void }) {
         <ul className="postList">{rows.map((r) => (
           <li key={r.kind + r.ref_id} className={`card post${r.shipped_at ? " subOff" : ""}`}>
             <div className="rowBetween"><span><span className={`pill ${r.kind === "sub" ? "pillGreen" : ""}`}>{r.kind === "sub" ? "정기구독" : "1회 구매"}</span> <b className="num">{r.code}</b></span>
-              {r.shipped_at ? <span className="pill">출고 완료</span> : (
+              {r.shipped_at ? <span className="pill">출고 완료</span> : r.hold ? <span className="pill pillWarn">{r.hold} · 출고 보류</span> : (
                 <button className="btn btnPrimary btnSm" disabled={busy === r.ref_id || date > today} onClick={() => mark(r)}>{date > today ? "출고일에 표시" : busy === r.ref_id ? "처리 중…" : "출고 완료"}</button>
               )}</div>
             <b style={{ display: "block", marginTop: 6 }}>{r.product}{r.qty ? ` × ${r.qty}` : ""}</b>
             <span className="caption" style={{ display: "block" }}>{r.recipient} · <span className="num">{r.phone}</span></span>
             <span className="caption" style={{ display: "block" }}>{r.address}{r.memo ? ` · ${r.memo}` : ""}</span>
+            {r.hold && <p className="caption warnText">손님이 결제수단을 바꿔 다시 결제하면 출고할 수 있어요. 결제 실패 알림은 이미 보냈어요.</p>}
+            {r.delay_reason && <p className="caption warnText ellipsis">지연 안내: {r.delay_reason}</p>}
+            {!r.shipped_at && !r.hold && (delayFor === r.ref_id ? (
+              <div className="btnRow" style={{ marginTop: 8 }}>
+                <input className="input" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="예: 태풍으로 하루 늦게 출고돼요" aria-label="지연 사유" />
+                <button className="btn btnSecondary btnSm" onClick={() => setDelayFor("")}>닫기</button>
+                <button className="btn btnPrimary btnSm" disabled={busy === r.ref_id || reason.trim().length < 2} onClick={() => delay(r, reason)}>알리기</button>
+              </div>
+            ) : (
+              <div style={{ marginTop: 6 }}>
+                <button className="linkBtn" onClick={() => { setDelayFor(r.ref_id); setReason(r.delay_reason ?? ""); }}>{r.delay_reason ? "지연 사유 고치기" : "지연 알리기"}</button>
+                {r.delay_reason && <button className="linkBtn" style={{ marginLeft: 12 }} disabled={busy === r.ref_id} onClick={() => delay(r, "")}>지연 표시 지우기</button>}
+              </div>
+            ))}
           </li>
         ))}</ul>
       )}
-      <p className="caption" style={{ marginTop: 10 }}>&lsquo;출고 완료&rsquo;를 누르면 고객 알림함에 출고 소식이 가요.</p>
+      <p className="caption" style={{ marginTop: 10 }}>&lsquo;출고 완료&rsquo;를 누르면 고객 알림함에 출고 소식이 가요. 늦어지면 &lsquo;지연 알리기&rsquo;로 사유를 보내 주세요.</p>
     </>
   );
 }

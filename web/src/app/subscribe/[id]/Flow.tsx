@@ -222,8 +222,8 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
               <div className="card agreeList">
                 <label className="agreeAll"><input type="checkbox" checked={agree.terms && agree.privacy && agree.billing}
                   onChange={(e) => setAgree({ terms: e.target.checked, privacy: e.target.checked, billing: e.target.checked })} /><b>전체 동의</b></label>
-                <label><input type="checkbox" checked={agree.terms} onChange={(e) => setAgree({ ...agree, terms: e.target.checked })} />[필수] 정기배송 이용약관</label>
-                <label><input type="checkbox" checked={agree.privacy} onChange={(e) => setAgree({ ...agree, privacy: e.target.checked })} />[필수] 개인정보 수집·이용 (이름·연락처·주소, 배송 목적)</label>
+                <label><input type="checkbox" checked={agree.terms} onChange={(e) => setAgree({ ...agree, terms: e.target.checked })} />[필수] 정기배송 이용약관 <Link href="/terms" target="_blank" className="linkBtn">보기</Link></label>
+                <label><input type="checkbox" checked={agree.privacy} onChange={(e) => setAgree({ ...agree, privacy: e.target.checked })} />[필수] 개인정보 수집·이용 (이름·연락처·주소, 배송 목적) <Link href="/privacy" target="_blank" className="linkBtn">보기</Link></label>
                 <label><input type="checkbox" checked={agree.billing} onChange={(e) => setAgree({ ...agree, billing: e.target.checked })} />
                   <span>[필수] 정기결제 동의 — 매 회차 <b>출고 {CHARGE_BEFORE}일 전</b> {PAY_LABEL[d.pay as PayMethod] ?? "선택한 결제수단"}으로 <b className="num">{won(amount)}</b>이 결제돼요</span></label>
               </div>

@@ -67,7 +67,7 @@ export const CANCEL_REASONS = ["양이 많아서 남아요", "가격이 부담�
 
 export type Sub = {
   id: string; code: string; product_id: string; product_name: string; cycle: Cycle; qty: number; unit_price: number; shipping_fee: number; amount: number;
-  first_ship: string; next_ship: string; next_charge: string; anchor_day: number | null; pay_method: PayMethod; pay_test_fail: boolean;
+  first_ship: string; next_ship: string; next_charge: string; anchor_day: number | null; pay_method: PayMethod; pay_test_fail: boolean; pay_failed_for?: string | null; paid_for?: string | null;
   status: "active" | "paused" | "canceled"; paused_until: string | null; cancel_at: string | null; canceled_at: string | null;
   pending_cycle: Cycle | null; pending_qty: number | null; pending_from: string | null;
   address: { label: string; recipient: string; phone?: string; zip?: string; addr1?: string; addr2?: string };

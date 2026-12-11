@@ -70,6 +70,7 @@ function SubCard({ s }: { s: Sub }) {
           <div><span>{s.status === "paused" ? "재개 후 첫 출고" : s.cancel_at ? "마지막 출고" : "다음 출고"}</span><b>{kDate(s.next_ship)}</b></div>
           {!s.cancel_at && <div><span>다음 결제</span><b>{kDate(s.next_charge)} · {won(s.amount)}</b></div>}
           {s.status === "active" && !s.cancel_at && <div><span>변경 마감</span><b>{kDate(changeDeadline(s.next_ship))}</b></div>}
+          {s.pay_failed_for && <div><span className="warnText" style={{ margin: 0 }}>결제 실패</span><b className="warnText ellipsis" style={{ margin: 0 }}>{kDate(s.pay_failed_for)} 출고 보류 · 다시 결제 필요</b></div>}
           <div><span>배송지·결제</span><b className="ellipsis">{s.address?.label} · {PAY_LABEL[s.pay_method]}{s.pay_test_fail ? " (실패 시험)" : ""}</b></div>
         </div>
       )}

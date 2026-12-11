@@ -8,7 +8,7 @@ export default function ProductCard({ p, month, region: r }: { p: Product; month
     <Link href={`/products/${p.id}`} className="card pCard" data-testid="product-card">
       <div className={`pPhoto tone-${p.tone}`}>
         <Photo k={p.id} src={p.image} emoji={p.emoji} alt={p.name} className="cover" sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" />
-        {season && <span className="pBadge">지금 제철</span>}
+        {p.stock !== undefined && p.stock <= 0 ? <span className="pBadge pBadgeOut">품절</span> : season && <span className="pBadge">지금 제철</span>}
       </div>
       <div className="pInfo">
         <span className="pTag">{r.en} · {r.name}</span>

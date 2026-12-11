@@ -7,7 +7,8 @@ import {
   CANCEL_REASONS, CUTOFF_DAYS, MAX_QTY, PAUSE_WEEKS, PAY_LABEL, type Sub,
   addDays, canChange, chargeDate, changeDeadline, kDate, kstToday, shipDates, statusOf,
 } from "@/lib/subscription";
-import { type ManageArgs, type SubEvent, loadEvents, loadMySubs, manageSub } from "@/lib/subsApi";
+import { type ManageArgs, type SubEvent, loadEvents, loadMySubs, manageSub, retryPayment } from "@/lib/subsApi";
+import type { PayMethod } from "@/lib/subscription";
 import Icon from "@/components/Icon";
 import Photo from "@/components/Photo";
 
@@ -23,6 +24,8 @@ const EVENT: Record<string, (d: SubEvent["detail"]) => string> = {
   resume: (d) => d.auto ? "일시정지 기간이 끝나 자동 재개" : `재개 · ${kDate(String(d.next), false)} 배송부터`,
   cancel: (d) => `해지 (${d.reason})`,
   address: (d) => d.scope === "once" ? `${kDate(String(d.ship), false)} 회차만 배송지 '${d.label}' 주소로 변경` : `배송지를 '${d.label}' 주소로 변경`,
+  pay_failed: (d) => `${kDate(String(d.ship), false)} 회차 결제 실패 · 출고 보류`,
+  pay_retry: (d) => `${kDate(String(d.ship), false)} 회차 다시 결제 완료 (${PAY_LABEL[d.method as PayMethod]})`,
   cancel_scheduled: (d) => `${kDate(String(d.last_ship), false)} 배송 후 해지 예정 (${d.reason})`,
 };
 
@@ -92,6 +95,10 @@ export default function Manage({ id, products }: { id: string; products: Record<
       </div>
 
       <div aria-live="polite">{toast && <p className="toastBar"><Icon name="check" size={16} />{toast}</p>}</div>
+
+      {live && s.pay_failed_for && s.pay_failed_for >= today && (
+        <RetryCard s={s} onDone={async () => { setToast(`${kDate(s.pay_failed_for!, false)} 회차를 결제했어요. 그대로 보내 드려요`); await load(); }} />
+      )}
 
       {live && (s.status === "paused" || s.cancel_at || pendingFrom) && (
         <div className="card noticeCard section">
@@ -260,5 +267,33 @@ function CancelPanel({ s, open, busy, onSkip, onPause, onConfirm, onCancel }: {
         <button className="btn btnDanger" disabled={busy || !final} onClick={() => onConfirm(final)}>{busy ? "처리 중…" : "해지하기"}</button>
       </div>
     </div>
+  );
+}
+
+// 결제 실패 → 결제수단을 고르고 다시 결제(모의). 자동으로 다시 결제하지 않는다.
+function RetryCard({ s, onDone }: { s: Sub; onDone: () => void }) {
+  const [m, setM] = useState<PayMethod>(s.pay_method === "card" ? "kakaopay" : "card");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function pay() {
+    setBusy(true); setErr("");
+    const r = await retryPayment(s.id, m);
+    setBusy(false);
+    if (r.error) return setErr(r.error);
+    onDone();
+  }
+  return (
+    <section className="card noticeCard alertCard section" role="alert" aria-labelledby="retry-title">
+      <b id="retry-title">결제가 안 돼서 {kDate(s.pay_failed_for!, false)} 회차 출고를 멈췄어요</b>
+      <p className="caption">{PAY_LABEL[s.pay_method]} 결제가 실패했어요(모의). 출고일 전까지 다른 결제수단으로 다시 결제하면 그대로 보내 드려요.
+        결제하지 않으면 이번 회차는 건너뛰고 다음 회차에 다시 결제를 시도해요.</p>
+      <div role="radiogroup" aria-label="결제수단" className="chips" style={{ marginTop: 10 }}>
+        {(Object.keys(PAY_LABEL) as PayMethod[]).map((k) => (
+          <button key={k} role="radio" aria-checked={m === k} className="chip" onClick={() => setM(k)}>{PAY_LABEL[k]}</button>
+        ))}
+      </div>
+      {err && <p className="errText" role="alert">{err}</p>}
+      <button className="btn btnPrimary btnBlock" style={{ marginTop: 10 }} disabled={busy} onClick={pay}>{busy ? "결제 중…" : `${won(s.amount)} 다시 결제하기 (모의)`}</button>
+    </section>
   );
 }

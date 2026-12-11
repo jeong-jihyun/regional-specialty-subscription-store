@@ -5,7 +5,7 @@ import { CYCLE_LABEL, won } from "@/lib/catalog";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useUser } from "@/lib/useUser";
 import { type Sub, addressFor, canChange, changeDeadline, kDate, kstToday, shipDates } from "@/lib/subscription";
-import { loadMySubs } from "@/lib/subsApi";
+import { type Delay, loadDelays, loadMySubs } from "@/lib/subsApi";
 import { type Order, changeSubAddress, loadOrders } from "@/lib/shop";
 import type { Address } from "@/app/my/My";
 import Icon from "@/components/Icon";
@@ -23,10 +23,12 @@ export default function Deliveries() {
   const [err, setErr] = useState("");
   const [toast, setToast] = useState("");
   const [edit, setEdit] = useState("");
+  const [delays, setDelays] = useState<Delay[]>([]);
+  const delayOf = (kind: Delay["kind"], id: string, date: string) => delays.find((d) => d.kind === kind && d.ref_id === id && d.ship_date === date)?.reason;
 
   const reload = useCallback(async () => {
-    const [s, o] = await Promise.all([loadMySubs(), loadOrders()]);
-    setSubs(s.list); setOrders(o.list); setErr(s.error);
+    const [s, o, d] = await Promise.all([loadMySubs(), loadOrders(), loadDelays()]);
+    setSubs(s.list); setOrders(o.list); setErr(s.error); setDelays(d);
   }, []);
   useEffect(() => {
     if (!user) return;
@@ -76,6 +78,7 @@ export default function Deliveries() {
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="rowBetween"><b className="ellipsis">{r.order.items.map((i) => i.name).join(", ")}</b><span className="pill">1회 구매</span></div>
                   <span className="caption ellipsis" style={{ display: "block" }}>{r.order.code} · {won(r.order.amount)} · {r.order.address?.label}</span>
+                  {delayOf("order", r.order.id, r.date) && <p className="caption warnText">출고 지연 · {delayOf("order", r.order.id, r.date)}</p>}
                 </div>
               </li>
             ) : (
@@ -90,6 +93,8 @@ export default function Deliveries() {
                     {r.sub.qty}개 · 배송지 {addressFor(r.sub, r.date)?.label}{r.sub.next_address_for === r.date ? " (이번만 변경)" : ""}
                     {r.first ? (canChange(r.date, today) ? ` · 변경 마감 ${kDate(changeDeadline(r.date), false)}` : " · 준비 중") : ""}
                   </span>
+                  {r.sub.pay_failed_for === r.date && <p className="caption warnText">결제 실패로 출고 보류 · <Link href={`/subscriptions/${r.sub.id}`}>다시 결제하기</Link></p>}
+                  {delayOf("sub", r.sub.id, r.date) && <p className="caption warnText">출고 지연 · {delayOf("sub", r.sub.id, r.date)}</p>}
                   {r.first && (edit === r.sub.id ? (
                     <AddressPanel sub={r.sub} addrs={addrs} open={canChange(r.date, today)} onCancel={() => setEdit("")}
                       onDone={(m) => { setEdit(""); setToast(m); reload(); }} />

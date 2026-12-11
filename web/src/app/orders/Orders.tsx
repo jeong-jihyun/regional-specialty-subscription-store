@@ -5,6 +5,7 @@ import { won } from "@/lib/catalog";
 import { useUser } from "@/lib/useUser";
 import { PAY_LABEL, addDays, kDate, kstToday } from "@/lib/subscription";
 import { type Order, cancelOrder, loadOrders } from "@/lib/shop";
+import { type Delay, loadDelays } from "@/lib/subsApi";
 
 export default function Orders() {
   const user = useUser();
@@ -14,7 +15,8 @@ export default function Orders() {
   const [ask, setAsk] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  const reload = useCallback(async () => { const r = await loadOrders(); setList(r.list); setErr(r.error); }, []);
+  const [delays, setDelays] = useState<Delay[]>([]);
+  const reload = useCallback(async () => { const [r, d] = await Promise.all([loadOrders(), loadDelays()]); setList(r.list); setErr(r.error); setDelays(d); }, []);
   useEffect(() => { if (user) reload(); }, [user, reload]);
 
   async function cancel(o: Order) {
@@ -54,6 +56,9 @@ export default function Orders() {
                   <div className="infoList sumList" style={{ padding: 0 }}>
                     <div><span>결제</span><b>{won(o.amount)} · {PAY_LABEL[o.pay_method]} (모의)</b></div>
                     {(o.discount ?? 0) > 0 && <div><span>쿠폰 할인</span><b>−{won(o.discount!)}</b></div>}
+                    {o.status === "paid" && delays.find((d) => d.kind === "order" && d.ref_id === o.id && d.ship_date === o.ship_date) && (
+                      <div><span className="warnText" style={{ margin: 0 }}>출고 지연</span><b className="warnText" style={{ margin: 0 }}>{delays.find((d) => d.kind === "order" && d.ref_id === o.id)!.reason}</b></div>
+                    )}
                     <div><span>{o.status === "canceled" ? "취소일" : "출고 예정"}</span><b>{o.status === "canceled" ? kDate((o.canceled_at ?? o.created_at).slice(0, 10)) : kDate(o.ship_date)}</b></div>
                     <div><span>배송지</span><b className="ellipsis">{o.address?.label} · {o.address?.recipient}</b></div>
                   </div>

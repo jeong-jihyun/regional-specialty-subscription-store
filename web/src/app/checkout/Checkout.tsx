@@ -136,7 +136,7 @@ export default function Checkout({ products, buy }: { products: Record<string, P
           </section>
           <label className="card agreeSingle section">
             <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErr(""); }} />
-            <span>[필수] 주문 내용을 확인했고, 결제(모의)에 동의해요</span>
+            <span>[필수] 주문 내용을 확인했고, 결제(모의)와 <Link href="/terms" target="_blank" className="linkBtn">이용약관</Link>·<Link href="/privacy" target="_blank" className="linkBtn">개인정보 수집·이용</Link>에 동의해요</span>
           </label>
         </aside>
       </div>

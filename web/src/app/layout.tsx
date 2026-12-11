@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import Link from "next/link";
 import { TabBar, TopBar } from "@/components/Nav";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app">
           <TopBar />
           {children}
+          <footer className="legalLinks legalFoot"><span>산지한입 · 운영 정지현</span><Link href="/terms">이용약관</Link><Link href="/privacy"><b>개인정보처리방침</b></Link></footer>
           <TabBar />
         </div>
       </body>

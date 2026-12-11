@@ -15,7 +15,7 @@ export async function loadStats() {
   return error ? null : (data as Stats);
 }
 
-export type ShipRow = { kind: "sub" | "order"; ref_id: string; code: string; product: string; qty: number | null; recipient: string; phone: string; address: string; memo: string | null; shipped_at: string | null };
+export type ShipRow = { kind: "sub" | "order"; ref_id: string; code: string; product: string; qty: number | null; recipient: string; phone: string; address: string; memo: string | null; shipped_at: string | null; hold?: string | null; delay_reason?: string | null };
 export async function loadShipList(date: string) {
   const { data, error } = await sb().rpc("store_admin_ship_list", { p_date: date });
   return error ? { list: [] as ShipRow[], error: msg(error) } : { list: data as ShipRow[], error: "" };
@@ -24,11 +24,15 @@ export async function markShipped(r: ShipRow, date: string) {
   const { error } = await sb().rpc("store_admin_mark_shipped", { p_kind: r.kind, p_ref: r.ref_id, p_date: date });
   return error ? msg(error) : "";
 }
+export async function markDelayed(r: ShipRow, date: string, reason: string) {
+  const { error } = await sb().rpc("store_admin_mark_delayed", { p_kind: r.kind, p_ref: r.ref_id, p_date: date, p_reason: reason });
+  return error ? msg(error) : "";
+}
 /** 엑셀에서 바로 열리는 CSV (한글 깨짐 방지 BOM 포함) */
 export function shipCsv(rows: ShipRow[], date: string) {
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["출고일", "구분", "번호", "상품", "수량", "받는 사람", "연락처", "주소", "배송 메모", "출고 완료"];
-  const body = rows.map((r) => [date, r.kind === "sub" ? "정기구독" : "1회 구매", r.code, r.product, r.qty ?? "", r.recipient, r.phone, r.address, r.memo ?? "", r.shipped_at ? "완료" : ""].map(esc).join(","));
+  const head = ["출고일", "구분", "번호", "상품", "수량", "받는 사람", "연락처", "주소", "배송 메모", "출고 완료", "보류·지연"];
+  const body = rows.map((r) => [date, r.kind === "sub" ? "정기구독" : "1회 구매", r.code, r.product, r.qty ?? "", r.recipient, r.phone, r.address, r.memo ?? "", r.shipped_at ? "완료" : "", [r.hold, r.delay_reason].filter(Boolean).join(" / ")].map(esc).join(","));
   return "﻿" + [head.map(esc).join(","), ...body].join("\r\n");
 }
 
