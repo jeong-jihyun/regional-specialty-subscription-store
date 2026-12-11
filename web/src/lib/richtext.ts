@@ -12,12 +12,12 @@ export function storyHtml(story: string | null | undefined) {
   if (!isHtml(s)) return s.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   return sanitizeHtml(s, {
     allowedTags: ["p", "br", "strong", "em", "u", "s", "h3", "h4", "ul", "ol", "li", "blockquote", "img", "a"],
-    allowedAttributes: { img: ["src", "alt"], a: ["href", "target", "rel"] },
+    allowedAttributes: { img: ["src", "alt", "width"], a: ["href", "target", "rel"] },
     allowedSchemes: ["https"],
     exclusiveFilter: (f) => f.tag === "img" && !(f.attribs.src?.startsWith(`${SUPA}/storage/v1/object/public/store-images/`) || f.attribs.src?.startsWith("/images/")),
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer nofollow" }),
-      img: (tag, attribs) => ({ tagName: "img", attribs: { ...attribs, alt: attribs.alt ?? "", loading: "lazy" } }),
+      img: (tag, attribs) => ({ tagName: "img", attribs: { src: attribs.src, alt: attribs.alt ?? "", loading: "lazy", ...(/^\d{2,4}$/.test(attribs.width ?? "") ? { width: attribs.width } : {}) } }),
     },
   });
 }

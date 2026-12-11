@@ -478,7 +478,14 @@ select.input { appearance: auto; }
 .rtSep { width: 1px; background: var(--border); margin: 4px 2px; }
 .richEdit { min-height: 180px; padding: 12px 14px; outline: none; }
 .richEdit p.is-editor-empty:first-child::before { content: "어떤 곳에서 어떻게 키우는지 적어 주세요"; color: var(--muted); float: left; height: 0; pointer-events: none; }
-.richEdit img.ProseMirror-selectednode { outline: 3px solid var(--forest); }
+.richEdit img.ProseMirror-selectednode, .richEdit .ProseMirror-selectednode img { outline: 3px solid var(--forest); }
+.richEdit [data-resize-container] { margin: 10px 0; max-width: 100%; }
+.richEdit [data-resize-wrapper] { max-width: 100%; }
+.richEdit [data-resize-wrapper] img { margin: 0; }
+.richEdit [data-resize-handle] { width: 18px; height: 18px; background: #fff; border: 3px solid var(--forest); border-radius: 50%; opacity: 0; z-index: 2; }
+.richEdit [data-resize-handle="bottom-right"] { cursor: nwse-resize; }
+.richEdit [data-resize-handle="bottom-left"] { cursor: nesw-resize; }
+.richEdit .ProseMirror-selectednode [data-resize-handle], .richEdit [data-resize-container]:hover [data-resize-handle], .richEdit [data-resize-state="true"] [data-resize-handle] { opacity: 1; }
 /* 생산자 페이지 */
 .storyLink { color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .storyLink:hover { border-color: var(--forest); }
