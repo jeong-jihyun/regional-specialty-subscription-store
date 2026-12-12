@@ -26,15 +26,15 @@ export default function Page() {
     setOk(`'${r.title}' 쿠폰을 받았어요`); setCode(""); reload();
   }
 
-  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /></main>;
+  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
   if (!user) return (
-    <main id="main" tabIndex={-1} className="page"><h1 className="title">쿠폰</h1>
+    <main className="page"><h1 className="title">쿠폰</h1>
       <section className="card soon section"><h2 className="soonTitle">로그인하면 쿠폰을 받을 수 있어요</h2>
         <Link href="/login?next=/my/coupons" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link></section></main>
   );
   const now = Date.now();
   return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <Link href="/my" className="btn btnGhost backLink"><Icon name="back" size={18} />마이</Link>
       <h1 className="title">쿠폰</h1>
       <p className="sub">첫 구독 쿠폰은 가입하면 자동으로 들어와요. 받은 코드가 있으면 아래에 입력하세요.</p>
@@ -45,7 +45,7 @@ export default function Page() {
       <div aria-live="polite">{ok && <p className="okText">{ok}</p>}</div>
       {err && <p className="errText" role="alert">{err}</p>}
       <section className="section">
-        {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : list.length === 0 ? (
+        {list === null ? <div className="skeleton" style={{ height: 120 }} /> : list.length === 0 ? (
           <div className="card empty"><b>받은 쿠폰이 없어요</b></div>
         ) : (
           <div className="subList">{list.map((c) => {

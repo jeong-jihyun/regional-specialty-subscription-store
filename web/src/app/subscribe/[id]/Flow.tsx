@@ -59,9 +59,9 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
   const addr = addrs?.find((a) => a.id === d.addressId);
   const back = `/subscribe/${p.id}`;
 
-  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 320 }} /></main>;
+  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 320 }} /></main>;
   if (!user) return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <h1 className="title">구독 신청</h1>
       <p className="sub">{p.name}</p>
       <section className="card soon section">
@@ -118,7 +118,7 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
   }
 
   return (
-    <main id="main" tabIndex={-1} className="page detail">
+    <main className="page detail">
       <Link href={`/products/${p.id}`} className="btn btnGhost backLink"><Icon name="back" size={18} />상품으로</Link>
       <h1 className="title">구독 신청</h1>
       <ol className="steps section" aria-label="신청 단계">
@@ -158,7 +158,7 @@ export default function Flow({ p, initialCycle }: { p: Product; initialCycle: Cy
           {d.step === 1 && (
             <section aria-labelledby="a-title">
               <div className="sectionHead"><h2 id="a-title">배송지</h2><Link href={`/my/address?back=${encodeURIComponent(back)}`}>+ 새 배송지</Link></div>
-              {addrs === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : addrs.length === 0 ? (
+              {addrs === null ? <div className="skeleton" style={{ height: 120 }} /> : addrs.length === 0 ? (
                 <div className="card empty"><b>등록된 배송지가 없어요</b>배송지를 등록하면 이 화면으로 돌아와요.
                   <div style={{ marginTop: 14 }}><Link href={`/my/address?back=${encodeURIComponent(back)}`} className="btn btnPrimary">배송지 등록</Link></div></div>
               ) : (
@@ -298,7 +298,7 @@ function Calendar({ today, value, onPick }: { today: string; value: string; onPi
 function Complete({ p, d, done, addr }: { p: Product; d: Draft; done: Done; addr?: Address }) {
   const plan = retryPlan(done.next_charge);
   return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <section className="card doneCard">
         <span className="soonIcon"><Icon name="check" size={28} /></span>
         <h1 className="title">구독 신청이 완료됐어요</h1>

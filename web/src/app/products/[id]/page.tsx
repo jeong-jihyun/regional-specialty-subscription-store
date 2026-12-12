@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const more = c.products.filter((x) => x.producerId === p.producerId && x.id !== p.id).slice(0, 2);
 
   return (
-    <main id="main" tabIndex={-1} className="page detail">
+    <main className="page detail">
       <Link href="/browse" className="btn btnGhost backLink"><Icon name="back" size={18} />목록</Link>
       <div className="detailGrid">
         <div className={`detailPhoto tone-${p.tone}`}>

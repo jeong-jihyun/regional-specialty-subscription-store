@@ -57,7 +57,7 @@ export default function Login() {
   }
 
   return (
-    <main id="main" tabIndex={-1} className="page loginPage">
+    <main className="page loginPage">
       <div className="loginSplit">
       <aside className="loginVisual" aria-hidden>
         {photoOf("hero") && <Image src={photoOf("hero")} alt="" fill sizes="520px" className="cover" />}

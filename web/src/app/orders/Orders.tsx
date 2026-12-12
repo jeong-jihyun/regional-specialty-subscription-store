@@ -25,20 +25,20 @@ export default function Orders() {
     setToast(`${o.code} 주문을 취소했어요 (모의 환불)`); reload();
   }
 
-  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /></main>;
+  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
   if (!user) return (
-    <main id="main" tabIndex={-1} className="page"><h1 className="title">주문 내역</h1>
+    <main className="page"><h1 className="title">주문 내역</h1>
       <section className="card soon section"><h2 className="soonTitle">로그인하면 주문 내역을 볼 수 있어요</h2>
         <Link href="/login?next=/orders" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link></section></main>
   );
   return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <h1 className="title">주문 내역</h1>
       <p className="sub">1회 구매 주문이에요. 출고 전날까지 취소할 수 있어요. 정기구독은 &lsquo;구독&rsquo;에서 관리해요.</p>
       <div aria-live="polite">{toast && <p className="toastBar">{toast}</p>}</div>
       {err && <p className="errText" role="alert">{err}</p>}
       <section className="section">
-        {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 160 }} /> : list.length === 0 ? (
+        {list === null ? <div className="skeleton" style={{ height: 160 }} /> : list.length === 0 ? (
           <div className="card empty"><b>주문 내역이 없어요</b>상품 화면에서 &lsquo;1회 구매&rsquo;로 장바구니에 담아 주문해 보세요.
             <div style={{ marginTop: 14 }}><Link href="/browse" className="btn btnPrimary">상품 둘러보기</Link></div></div>
         ) : (

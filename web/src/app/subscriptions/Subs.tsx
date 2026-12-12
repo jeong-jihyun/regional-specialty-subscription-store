@@ -18,9 +18,9 @@ export default function Subs() {
     loadMySubs().then(({ list, error }) => { setList(list); setErr(error); });
   }, [user]);
 
-  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /></main>;
+  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
   if (!user) return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <h1 className="title">나의 구독</h1>
       <p className="sub">다음 결제일·출고일을 한 화면에서 확인해요.</p>
       <section className="card soon section">
@@ -34,11 +34,11 @@ export default function Subs() {
   const live = list?.filter((s) => s.status !== "canceled") ?? [];
   const ended = list?.filter((s) => s.status === "canceled") ?? [];
   return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <h1 className="title">나의 구독</h1>
       <p className="sub">구독을 눌러 건너뛰기·변경·일시정지·해지를 할 수 있어요.</p>
       <section className="section">
-        {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 160 }} /> : live.length === 0 ? (
+        {list === null ? <div className="skeleton" style={{ height: 160 }} /> : live.length === 0 ? (
           <div className="card empty"><b>{err ? "구독을 불러오지 못했어요" : "구독 중인 상품이 없어요"}</b>{err || "제철 상품을 골라 정기배송을 시작해 보세요."}
             <div style={{ marginTop: 14 }}><Link href="/browse" className="btn btnPrimary">제철 상품 둘러보기</Link></div></div>
         ) : <div className="subList">{live.map((s) => <SubCard key={s.id} s={s} />)}</div>}

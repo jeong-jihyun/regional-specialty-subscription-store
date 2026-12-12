@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { onNoticeChange, unreadCount } from "@/lib/community";
@@ -44,7 +43,8 @@ export function TopBar() {
     <header className="topbar">
       <div className="topbarInner">
         <Link href="/" className="brand" aria-label="산지한입 홈">
-          <Image src="/logo.png" alt="산지한입 LOCAL HARVEST CLUB" width={372} height={128} sizes="140px" className="brandLogo" priority />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="산지한입 LOCAL HARVEST CLUB" width={372} height={128} className="brandLogo" />
         </Link>
         <nav className="desktopNav" aria-label="주 메뉴">
           {TABS.map((t) => (

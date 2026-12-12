@@ -28,18 +28,6 @@ export default function AddressForm() {
   const [scriptOk, setScriptOk] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const addr2Ref = useRef<HTMLInputElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-
-  // 주소 찾기 창: 열리면 닫기 버튼으로 초점, Esc로 닫기, 닫히면 원래 자리로 초점 돌려줌
-  useEffect(() => {
-    if (!finder) return;
-    openerRef.current = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFinder(false); };
-    window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); openerRef.current?.focus?.(); };
-  }, [finder]);
 
   useEffect(() => { if (user === null) router.replace(`/login?next=${encodeURIComponent(`/my/address${id ? `?id=${id}` : ""}`)}`); }, [user, id, router]);
   useEffect(() => {
@@ -95,10 +83,10 @@ export default function AddressForm() {
     router.replace(back);
   }
 
-  if (!user) return <main id="main" tabIndex={-1} className="page narrow"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 300 }} /></main>;
+  if (!user) return <main className="page narrow"><div className="skeleton" style={{ height: 300 }} /></main>;
 
   return (
-    <main id="main" tabIndex={-1} className="page formPage">
+    <main className="page formPage">
       <Script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" strategy="afterInteractive" onReady={() => setScriptOk(true)} />
       <Link href={back} className="btn btnGhost backLink"><Icon name="back" size={18} />마이</Link>
       <h1 className="title">{id ? "배송지 수정" : "새 배송지"}</h1>
@@ -141,7 +129,7 @@ export default function AddressForm() {
       {finder && (
         <div className="sheetBack" role="dialog" aria-modal="true" aria-label="주소 찾기" onClick={() => setFinder(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="rowBetween sheetHead"><b>주소 찾기</b><button ref={closeRef} className="linkBtn" onClick={() => setFinder(false)}>닫기</button></div>
+            <div className="rowBetween sheetHead"><b>주소 찾기</b><button className="linkBtn" onClick={() => setFinder(false)}>닫기</button></div>
             <div ref={boxRef} className="postcodeBox">{!scriptOk && <p className="caption" style={{ padding: 16 }}>주소 검색을 불러오는 중…</p>}</div>
           </div>
         </div>

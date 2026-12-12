@@ -40,7 +40,7 @@ export default function Browse({ month, catalog }: { month: number; catalog: Cat
   const active = [f.regionId, f.categoryId, f.maxPrice, f.seasonOnly, f.q].some(Boolean);
 
   return (
-    <main id="main" tabIndex={-1} className="page">
+    <main className="page">
       <h1 className="title">산지 둘러보기</h1>
       <p className="sub">지역과 제철 품목으로 나에게 맞는 박스를 찾아보세요.</p>
 
