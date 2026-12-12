@@ -15,19 +15,19 @@ export default function Page() {
     loadNotices().then(async (r) => { setList(r.list); setErr(r.error); if (r.list.some((n) => !n.read_at)) await readAllNotices(); });
   }, [user]);
 
-  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
+  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /></main>;
   if (!user) return (
-    <main className="page"><h1 className="title">알림</h1>
+    <main id="main" tabIndex={-1} className="page"><h1 className="title">알림</h1>
       <section className="card soon section"><h2 className="soonTitle">로그인하면 알림을 볼 수 있어요</h2>
         <Link href="/login?next=/notifications" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link></section></main>
   );
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1 className="title">알림</h1>
       <p className="sub">변경 마감 임박, 결제 예정, 출고, 주문·문의 소식을 모아 보여 줘요.</p>
       {err && <p className="errText" role="alert">{err}</p>}
       <section className="section">
-        {list === null ? <div className="skeleton" style={{ height: 160 }} /> : list.length === 0 ? (
+        {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 160 }} /> : list.length === 0 ? (
           <div className="card empty"><b>새 알림이 없어요</b></div>
         ) : (
           <ul className="postList">{list.map((n) => {

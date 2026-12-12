@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "이용약관 | 산지한입" };
 
 export default function Terms() {
   return (
-    <main className="page legal">
+    <main id="main" tabIndex={-1} className="page legal">
       <h1 className="title">이용약관</h1>
       <p className="caption">시행일 2026년 12월 11일</p>
 

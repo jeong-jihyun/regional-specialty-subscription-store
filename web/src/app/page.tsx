@@ -16,7 +16,7 @@ export default async function Home() {
   const popular = PRODUCTS.filter((p) => p.popular).slice(0, 4);
   const pick = seasonal[0] ?? popular[0];
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <section className={`hero${photoOf("hero") ? " heroPhoto" : ""}`} aria-labelledby="hero-title">
         {photoOf("hero") && <div className="heroBg"><Photo k="hero" emoji="" alt="" className="cover" sizes="(min-width:1024px) 1040px, 100vw" priority /></div>}
         <p className="heroKicker">{month}월 · LOCAL PICK</p>
@@ -84,7 +84,7 @@ export default async function Home() {
           <div className="hscroll">
             {rv.list.map((r) => (
               <Link key={r.id} href={`/products/${r.product_id}`} className="card review">
-                <span className="stars" aria-label={`별점 ${r.rating}점`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                <span className="stars" role="img" aria-label={`별점 ${r.rating}점`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                 <p className="reviewBody" style={{ marginTop: 6 }}>{r.body}</p>
                 <p className="caption ellipsis" style={{ marginTop: 8 }}>{r.author_name} · {productOf(c, r.product_id)?.name ?? "상품"}</p>
               </Link>

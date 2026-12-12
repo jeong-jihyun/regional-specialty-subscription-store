@@ -47,7 +47,7 @@ export default function RichEditor({ value, onChange, imageKey }: { value: strin
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),
   });
 
-  if (!editor) return <div className="skeleton" style={{ height: 160 }} />;
+  if (!editor) return <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 160 }} />;
   const B = ({ on, label, run, children }: { on?: boolean; label: string; run: () => void; children: React.ReactNode }) => (
     <button type="button" className={`rtBtn${on ? " on" : ""}`} aria-label={label} aria-pressed={!!on} title={label} onMouseDown={(e) => e.preventDefault()} onClick={run}>{children}</button>
   );

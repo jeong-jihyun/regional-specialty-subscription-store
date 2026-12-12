@@ -1,4 +1,5 @@
 "use client";
+import { tabKeys } from "@/lib/a11y";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@/lib/useUser";
@@ -6,7 +7,7 @@ import { type Inquiry, type Review, ask, deleteReview, loadProductInquiries, loa
 
 const day = (s: string) => s.slice(0, 10).replace(/-/g, ".");
 function Stars({ n, size = 14 }: { n: number; size?: number }) {
-  return <span className="stars" style={{ fontSize: size }} aria-label={`별점 ${n}점`}>{"★★★★★".slice(0, n)}<span className="starsOff">{"★★★★★".slice(n)}</span></span>;
+  return <span className="stars" style={{ fontSize: size }} role="img" aria-label={`별점 ${n}점`}>{"★★★★★".slice(0, n)}<span className="starsOff">{"★★★★★".slice(n)}</span></span>;
 }
 
 export default function Community({ productId }: { productId: string }) {
@@ -27,9 +28,9 @@ export default function Community({ productId }: { productId: string }) {
 
   return (
     <section className="section" aria-label="리뷰와 문의">
-      <div role="tablist" className="segTabs">
-        <button role="tab" aria-selected={tab === "review"} onClick={() => { setTab("review"); setWriting(false); }}>리뷰 {reviews?.length ?? ""}</button>
-        <button role="tab" aria-selected={tab === "qna"} onClick={() => { setTab("qna"); setWriting(false); }}>상품 문의 {qna?.length ?? ""}</button>
+      <div role="tablist" className="segTabs" aria-label="리뷰·문의" onKeyDown={tabKeys}>
+        <button role="tab" aria-selected={tab === "review"} tabIndex={tab === "review" ? 0 : -1} onClick={() => { setTab("review"); setWriting(false); }}>리뷰 {reviews?.length ?? ""}</button>
+        <button role="tab" aria-selected={tab === "qna"} tabIndex={tab === "qna" ? 0 : -1} onClick={() => { setTab("qna"); setWriting(false); }}>상품 문의 {qna?.length ?? ""}</button>
       </div>
 
       {tab === "review" ? (
@@ -40,7 +41,7 @@ export default function Community({ productId }: { productId: string }) {
               : <Link href={login} className="btn btnSecondary">로그인하고 리뷰 쓰기</Link>}
           </div>
           {writing && <ReviewForm initial={mine} productId={productId} onDone={() => { setWriting(false); reload(); }} onCancel={() => setWriting(false)} />}
-          {reviews === null ? <div className="skeleton" style={{ height: 80, marginTop: 10 }} /> : reviews.length === 0 ? (
+          {reviews === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 80, marginTop: 10 }} /> : reviews.length === 0 ? (
             <p className="caption" style={{ padding: "16px 4px" }}>아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요.</p>
           ) : (
             <ul className="postList">{reviews.map((r) => (
@@ -62,7 +63,7 @@ export default function Community({ productId }: { productId: string }) {
               : <Link href={login} className="btn btnSecondary">로그인하고 문의</Link>}
           </div>
           {writing && <AskForm productId={productId} onDone={() => { setWriting(false); reload(); }} onCancel={() => setWriting(false)} />}
-          {qna === null ? <div className="skeleton" style={{ height: 80, marginTop: 10 }} /> : qna.length === 0 ? (
+          {qna === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 80, marginTop: 10 }} /> : qna.length === 0 ? (
             <p className="caption" style={{ padding: "16px 4px" }}>아직 문의가 없어요.</p>
           ) : (
             <ul className="postList">{qna.map((q) => (

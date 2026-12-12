@@ -57,9 +57,9 @@ export default function Manage({ id, products }: { id: string; products: Record<
     return true;
   }
 
-  if (user === undefined || (user && s === undefined)) return <main className="page"><div className="skeleton" style={{ height: 320 }} /></main>;
+  if (user === undefined || (user && s === undefined)) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 320 }} /></main>;
   if (!user) return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <section className="card soon section">
         <h1 className="soonTitle">로그인이 필요해요</h1>
         <Link href={`/login?next=/subscriptions/${id}`} className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link>
@@ -67,7 +67,7 @@ export default function Manage({ id, products }: { id: string; products: Record<
     </main>
   );
   if (!s) return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <div className="card empty section"><b>구독을 찾을 수 없어요</b>{loadErr || "해지됐거나 다른 계정의 구독일 수 있어요."}
         <div style={{ marginTop: 14 }}><Link href="/subscriptions" className="btn btnPrimary">나의 구독</Link></div></div>
     </main>
@@ -83,7 +83,7 @@ export default function Manage({ id, products }: { id: string; products: Record<
   const pendingFrom = s.pending_from;
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <Link href="/subscriptions" className="btn btnGhost backLink"><Icon name="back" size={18} />나의 구독</Link>
       <div className="manageHead">
         <div className="sumPhoto tone-green"><Photo k={s.product_id} emoji="" alt="" className="cover" sizes="64px" /></div>

@@ -51,23 +51,23 @@ export default function Deliveries() {
   }, [subs, orders, today]);
   const paused = (subs ?? []).filter((s) => s.status === "paused");
 
-  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 240 }} /></main>;
+  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 240 }} /></main>;
   if (!user) return (
-    <main className="page"><h1 className="title">배송</h1><p className="sub">회차별 배송 일정과 배송지를 관리해요.</p>
+    <main id="main" tabIndex={-1} className="page"><h1 className="title">배송</h1><p className="sub">회차별 배송 일정과 배송지를 관리해요.</p>
       <section className="card soon section"><span className="soonIcon"><Icon name="truck" size={28} /></span>
         <h2 className="soonTitle">로그인하면 배송 일정을 볼 수 있어요</h2>
         <Link href="/login?next=/deliveries" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link></section></main>
   );
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <div className="rowBetween"><h1 className="title">배송</h1><Link href="/orders" className="linkBtn">주문 내역</Link></div>
       <p className="sub">앞으로 {WEEKS}주 동안의 출고 일정이에요. 정기배송 배송지는 출고 3일 전까지 바꿀 수 있어요.</p>
       <div aria-live="polite">{toast && <p className="toastBar"><Icon name="check" size={16} />{toast}</p>}</div>
       {err && <p className="errText" role="alert">{err}</p>}
 
       <section className="section">
-        {subs === null ? <div className="skeleton" style={{ height: 200 }} /> : rows.length === 0 ? (
+        {subs === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /> : rows.length === 0 ? (
           <div className="card empty"><b>예정된 배송이 없어요</b>정기구독을 시작하거나 1회 구매를 하면 여기에 일정이 보여요.
             <div style={{ marginTop: 14 }}><Link href="/browse" className="btn btnPrimary">제철 상품 둘러보기</Link></div></div>
         ) : (

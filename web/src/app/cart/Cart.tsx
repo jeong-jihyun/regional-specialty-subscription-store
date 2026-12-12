@@ -22,7 +22,7 @@ export default function Cart({ products }: { products: Record<string, ProductLit
   }
 
   return (
-    <main className="page detail">
+    <main id="main" tabIndex={-1} className="page detail">
       <h1 className="title">장바구니</h1>
       <p className="sub">1회 구매 상품을 모아 한 번에 주문해요. 정기구독은 상품 화면에서 바로 신청해요.</p>
       {lines === null ? <div className="skeleton section" style={{ height: 200 }} /> : lines.length === 0 ? (
@@ -39,7 +39,7 @@ export default function Cart({ products }: { products: Record<string, ProductLit
                   <span className="caption ellipsis" style={{ display: "block" }}>{p.weight}</span>
                   <div className="rowBetween" style={{ marginTop: 8 }}>
                     <div className="qty qtySm">
-                      <button className="iconBtn" aria-label={`${p.name} 수량 줄이기`} onClick={() => change(p.id, l.qty - 1)}>{l.qty <= 1 ? <Icon name="close" size={16} /> : "−"}</button>
+                      <button className="iconBtn" aria-label={l.qty <= 1 ? `${p.name} 장바구니에서 빼기` : `${p.name} 수량 줄이기`} onClick={() => change(p.id, l.qty - 1)}>{l.qty <= 1 ? <Icon name="close" size={16} /> : "−"}</button>
                       <b className="num" aria-live="polite">{l.qty}</b>
                       <button className="iconBtn" aria-label={`${p.name} 수량 늘리기`} disabled={l.qty >= MAX_CART_QTY} onClick={() => change(p.id, l.qty + 1)}>+</button>
                     </div>

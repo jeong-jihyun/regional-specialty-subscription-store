@@ -16,21 +16,21 @@ export default function Page() {
   const reload = useCallback(async () => { const r = await loadMyInquiries(); setList(r.list); setErr(r.error); }, []);
   useEffect(() => { if (user) reload(); }, [user, reload]);
 
-  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 200 }} /></main>;
+  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200 }} /></main>;
   if (!user) return (
-    <main className="page"><h1 className="title">문의</h1>
+    <main id="main" tabIndex={-1} className="page"><h1 className="title">문의</h1>
       <section className="card soon section"><h2 className="soonTitle">로그인하면 문의할 수 있어요</h2>
         <Link href="/login?next=/my/inquiries" className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link></section></main>
   );
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <Link href="/my" className="btn btnGhost backLink"><Icon name="back" size={18} />마이</Link>
       <div className="rowBetween"><h1 className="title">문의</h1>{!writing && <button className="btn btnPrimary" onClick={() => setWriting(true)}>1:1 문의하기</button>}</div>
       <p className="sub">배송·결제·구독 문의는 1:1로, 상품 문의는 상품 화면에서 남길 수 있어요. 둘 다 여기서 답변을 확인해요.</p>
       {writing && <AskForm onDone={() => { setWriting(false); reload(); }} onCancel={() => setWriting(false)} />}
       {err && <p className="errText" role="alert">{err}</p>}
       <section className="section">
-        {list === null ? <div className="skeleton" style={{ height: 120 }} /> : list.length === 0 ? (
+        {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : list.length === 0 ? (
           <div className="card empty"><b>남긴 문의가 없어요</b>궁금한 점이 있으면 1:1 문의를 남겨 주세요.</div>
         ) : (
           <ul className="postList">{list.map((q) => (

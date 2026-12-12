@@ -2,8 +2,11 @@
 import { useState } from "react";
 import { type Codes, type Producer, deleteCode, saveCategory, saveProducer, saveRegion } from "@/lib/admin";
 import ImagePick from "./ImagePick";
-import RichEditor from "./RichEditor";
+import dynamic from "next/dynamic";
 import { photoOf } from "@/components/Photo";
+
+// 위지윅 편집기(TipTap)는 무거워서 생산자 소개를 고칠 때만 불러옴 (8단계 속도 점검)
+const RichEditor = dynamic(() => import("./RichEditor"), { ssr: false, loading: () => <div className="skeleton" style={{ height: 220 }} role="status" aria-label="편집기 불러오는 중" /> });
 
 // 기준정보 관리: 지역 · 분류 · 생산자 (코드는 자동으로 만들어짐)
 export default function CodesPanel({ codes, reload }: { codes: Codes; reload: () => Promise<void> }) {

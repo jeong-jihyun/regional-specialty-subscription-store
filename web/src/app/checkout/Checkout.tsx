@@ -51,15 +51,15 @@ export default function Checkout({ products, buy }: { products: Record<string, P
     setDone(r.done!); window.scrollTo({ top: 0 });
   }
 
-  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 300 }} /></main>;
+  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 300 }} /></main>;
   if (!user) return (
-    <main className="page"><section className="card soon section">
+    <main id="main" tabIndex={-1} className="page"><section className="card soon section">
       <h1 className="soonTitle">로그인이 필요해요</h1>
       <Link href={`/login?next=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`} className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>로그인</Link>
     </section></main>
   );
   if (done) return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <section className="card doneCard">
         <span className="soonIcon"><Icon name="check" size={28} /></span>
         <h1 className="title">주문이 완료됐어요</h1>
@@ -73,19 +73,19 @@ export default function Checkout({ products, buy }: { products: Record<string, P
     </main>
   );
   if (lines !== null && lines.length === 0) return (
-    <main className="page"><div className="card empty section"><b>주문할 상품이 없어요</b>장바구니에 상품을 먼저 담아 주세요.
+    <main id="main" tabIndex={-1} className="page"><div className="card empty section"><b>주문할 상품이 없어요</b>장바구니에 상품을 먼저 담아 주세요.
       <div style={{ marginTop: 14 }}><Link href="/browse" className="btn btnPrimary">상품 둘러보기</Link></div></div></main>
   );
 
   return (
-    <main className="page detail">
+    <main id="main" tabIndex={-1} className="page detail">
       <Link href={buy ? `/products/${buy}` : "/cart"} className="btn btnGhost backLink"><Icon name="back" size={18} />{buy ? "상품으로" : "장바구니"}</Link>
       <h1 className="title">주문하기</h1>
       <div className="subGrid section">
         <div className="subMain">
           <section aria-labelledby="ad-title">
             <div className="sectionHead"><h2 id="ad-title">배송지</h2><Link href={`/my/address?back=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`}>+ 새 배송지</Link></div>
-            {addrs === null ? <div className="skeleton" style={{ height: 100 }} /> : addrs.length === 0 ? (
+            {addrs === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 100 }} /> : addrs.length === 0 ? (
               <div className="card empty"><b>등록된 배송지가 없어요</b><div style={{ marginTop: 12 }}><Link href={`/my/address?back=${encodeURIComponent(buy ? `/checkout?buy=${buy}` : "/checkout")}`} className="btn btnPrimary">배송지 등록</Link></div></div>
             ) : (
               <div role="radiogroup" aria-labelledby="ad-title" style={{ display: "grid", gap: 8 }}>

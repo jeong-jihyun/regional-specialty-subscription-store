@@ -1,4 +1,5 @@
 "use client";
+import { tabKeys } from "@/lib/a11y";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CYCLE_LABEL, won, type Cycle } from "@/lib/catalog";
@@ -29,9 +30,9 @@ export default function Admin() {
   useEffect(() => { if (ok) reloadCodes(); }, [ok, reloadCodes]);
   useEffect(() => { if (user) isAdmin().then((v) => { setOk(v); if (v) refreshStats(); }); else if (user === null) setOk(false); }, [user, refreshStats]);
 
-  if (user === undefined || (user && ok === null)) return <main className="page"><div className="skeleton" style={{ height: 300 }} /></main>;
+  if (user === undefined || (user && ok === null)) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 300 }} /></main>;
   if (!user || !ok) return (
-    <main className="page"><section className="card soon section">
+    <main id="main" tabIndex={-1} className="page"><section className="card soon section">
       <h1 className="soonTitle">운영자만 볼 수 있는 화면이에요</h1>
       <p className="caption" style={{ marginTop: 6 }}>운영자 계정(mujuk73@gmail.com)으로 로그인해 주세요.</p>
       <Link href={user ? "/my" : "/login?next=/admin"} className="btn btnPrimary btnBlock" style={{ marginTop: 20 }}>{user ? "마이로" : "로그인"}</Link>
@@ -39,7 +40,7 @@ export default function Admin() {
   );
 
   return (
-    <main className="page adminPage">
+    <main id="main" tabIndex={-1} className="page adminPage">
       <h1 className="title">운영자 화면</h1>
       {stats && (
         <div className="statGrid section">
@@ -49,8 +50,8 @@ export default function Admin() {
           <button className="card stat" onClick={() => setTab("products")}><span className="caption">재고 10개 미만</span><b className={`num${stats.low_stock ? " warnNum" : ""}`}>{stats.low_stock}</b><span className="caption">최근 7일 주문 {stats.orders_7d}</span></button>
         </div>
       )}
-      <div role="tablist" className="adminTabs section">
-        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{label}</button>)}
+      <div role="tablist" className="adminTabs section" aria-label="운영자 메뉴" onKeyDown={tabKeys}>
+        {TABS.map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{label}</button>)}
       </div>
       <div role="tabpanel" className="section">
         {tab === "ship" && <Ships onChange={refreshStats} />}
@@ -103,7 +104,7 @@ function Ships({ onChange }: { onChange: () => void }) {
         <button className="btn btnSecondary" disabled={!rows?.length} onClick={download}>엑셀(CSV) 받기</button>
       </div>
       {err && <p className="errText" role="alert">{err}</p>}
-      {rows === null ? <div className="skeleton" style={{ height: 120 }} /> : rows.length === 0 ? <div className="card empty"><b>이 날 출고할 건이 없어요</b></div> : (
+      {rows === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : rows.length === 0 ? <div className="card empty"><b>이 날 출고할 건이 없어요</b></div> : (
         <ul className="postList">{rows.map((r) => (
           <li key={r.kind + r.ref_id} className={`card post${r.shipped_at ? " subOff" : ""}`}>
             <div className="rowBetween"><span><span className={`pill ${r.kind === "sub" ? "pillGreen" : ""}`}>{r.kind === "sub" ? "정기구독" : "1회 구매"}</span> <b className="num">{r.code}</b></span>
@@ -199,7 +200,7 @@ function Products({ codes, onChange }: { codes: Codes; onChange: () => void }) {
           </div>
         </div>
       )}
-      {list === null ? <div className="skeleton" style={{ height: 160 }} /> : (
+      {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 160 }} /> : (
         <ul className="postList">{list.map((p) => (
           <li key={p.id} className={`card post${p.active ? "" : " subOff"}`}>
             <div className="rowBetween"><b className="ellipsis">{p.name}</b><span className={`pill ${p.active ? "pillGreen" : ""}`}>{p.active ? "판매 중" : "판매 꺼짐"}</span></div>
@@ -233,7 +234,7 @@ function Subs() {
       <div className="chips" style={{ marginBottom: 10 }}>{[["active", "구독 중"], ["paused", "일시정지"], ["canceled", "해지"], ["all", "전체"]].map(([k, l]) => (
         <button key={k} role="radio" aria-checked={f === k} className="chip" onClick={() => setF(k)}>{l} {list ? `(${(k === "all" ? list : list.filter((s) => s.status === k)).length})` : ""}</button>
       ))}</div>
-      {list === null ? <div className="skeleton" style={{ height: 120 }} /> : shown.length === 0 ? <div className="card empty"><b>해당하는 구독이 없어요</b></div> : (
+      {list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : shown.length === 0 ? <div className="card empty"><b>해당하는 구독이 없어요</b></div> : (
         <ul className="postList">{shown.map((s) => (
           <li key={s.id} className="card post">
             <div className="rowBetween"><b className="num">{s.code}</b><span className={`pill ${s.status === "active" ? "pillGreen" : ""}`}>{s.cancel_at ? "해지 예정" : STATUS[s.status]}</span></div>
@@ -250,7 +251,7 @@ function Subs() {
 function Orders() {
   const [list, setList] = useState<AdminOrder[] | null>(null);
   useEffect(() => { loadAdminOrders().then(setList); }, []);
-  return list === null ? <div className="skeleton" style={{ height: 120 }} /> : list.length === 0 ? <div className="card empty"><b>주문이 없어요</b></div> : (
+  return list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : list.length === 0 ? <div className="card empty"><b>주문이 없어요</b></div> : (
     <ul className="postList">{list.map((o) => (
       <li key={o.id} className={`card post${o.status === "canceled" ? " subOff" : ""}`}>
         <div className="rowBetween"><b className="num">{o.code}</b><span className={`pill ${o.status === "paid" ? "pillGreen" : ""}`}>{o.status === "paid" ? "결제 완료" : "취소"}</span></div>
@@ -274,7 +275,7 @@ function Inquiries({ onChange }: { onChange: () => void }) {
     if (e) return setErr(e);
     setOpen(""); setText(""); load(); onChange();
   }
-  return list === null ? <div className="skeleton" style={{ height: 120 }} /> : list.length === 0 ? <div className="card empty"><b>문의가 없어요</b></div> : (
+  return list === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /> : list.length === 0 ? <div className="card empty"><b>문의가 없어요</b></div> : (
     <ul className="postList">{list.map((q) => (
       <li key={q.id} className="card post">
         <div className="rowBetween">
@@ -311,7 +312,7 @@ function Reviews() {
     setBusy(id); setErr(""); const e = await f(); setBusy("");
     if (e) setErr(e); else load();
   }
-  if (list === null) return <div className="skeleton" style={{ height: 120 }} />;
+  if (list === null) return <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} />;
   const featured = list.filter((r) => r.featured).length;
   const shown = (only ? list.filter((r) => r.featured) : list).slice().sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
   return (
@@ -324,7 +325,7 @@ function Reviews() {
       {shown.length === 0 ? <div className="card empty"><b>{only ? "홈에 건 후기가 없어요" : "리뷰가 없어요"}</b>{!only && "손님이 상품 화면 '후기' 탭에서 쓴 후기가 여기에 모여요."}</div> : (
         <ul className="postList">{shown.map((r) => (
           <li key={r.id} className={`card post${r.hidden ? " subOff" : ""}`}>
-            <div className="rowBetween"><span><span className="stars">{"★★★★★".slice(0, r.rating)}</span> <b>{r.author_name}</b>{r.featured && <span className="pill pillGreen">홈에 걸림</span>}</span><span className="caption num">{day(r.created_at)}</span></div>
+            <div className="rowBetween"><span><span className="stars" role="img" aria-label={`별점 ${r.rating}점`}>{"★★★★★".slice(0, r.rating)}</span> <b>{r.author_name}</b>{r.featured && <span className="pill pillGreen">홈에 걸림</span>}</span><span className="caption num">{day(r.created_at)}</span></div>
             <p className="postBody">{r.body}</p>
             <div className="rowBetween" style={{ marginTop: 6 }}>
               <Link href={`/products/${r.product_id}`} className="caption">상품 보기</Link>

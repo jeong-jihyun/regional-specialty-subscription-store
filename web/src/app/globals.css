@@ -6,10 +6,10 @@
   --bg: #f7f7f2;
   --surface: #ffffff;
   --text: #20251f;
-  --muted: #737b72;
+  --muted: #646c63; /* 8단계 접근성: 글자 대비 4.5:1 이상 (기존 #737b72) */
   --border: #e5e8e1;
   --success: #2f7d50;
-  --warning: #b7791f;
+  --warning: #8a5a00; /* 8단계 접근성: 연한 배경 위 글자 대비 (기존 #b7791f) */
   --error: #b93832;
   --tint-green: #e9efdf;
   --tint-citrus: #f7ead4;
@@ -36,7 +36,14 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
 input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--citrus); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; border-radius: 6px; }
+main:focus { outline: none; }
+.skipLink { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--forest); color: #fff; font-weight: 700; padding: 10px 16px; border-radius: var(--r-btn); }
+.skipLink:focus { top: 12px; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 .num { font-variant-numeric: tabular-nums; }
 
 /* 레이아웃 */

@@ -36,9 +36,9 @@ export default function My() {
   useEffect(() => { if (user) load(); }, [user, load]);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(""), 2500); return () => clearTimeout(t); }, [msg]);
 
-  if (user === undefined) return <main className="page"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 200, marginTop: 16 }} /></main>;
+  if (user === undefined) return <main id="main" tabIndex={-1} className="page"><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 120 }} /><div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 200, marginTop: 16 }} /></main>;
   if (!user) return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1 className="title">마이</h1>
       <p className="sub">주문·구독·배송지를 관리합니다.</p>
       <section className="card soon section">
@@ -76,7 +76,7 @@ export default function My() {
   const display = name || user.user_metadata?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "회원";
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1 className="title">마이</h1>
       <p className="sub">내 정보와 배송지를 관리합니다.</p>
 
@@ -122,7 +122,7 @@ export default function My() {
       <div className="myMain">
       <section className="section" aria-labelledby="addr-title">
         <div className="sectionHead"><h2 id="addr-title">배송지</h2><Link href="/my/address">+ 새 배송지</Link></div>
-        {addrs === null ? <div className="skeleton" style={{ height: 110 }} /> : addrs.length === 0 ? (
+        {addrs === null ? <div className="skeleton" role="status" aria-label="불러오는 중" style={{ height: 110 }} /> : addrs.length === 0 ? (
           <div className="card empty"><b>등록된 배송지가 없어요</b>정기배송을 받으려면 배송지를 먼저 등록해 주세요.
             <div style={{ marginTop: 14 }}><Link href="/my/address" className="btn btnPrimary">배송지 등록</Link></div></div>
         ) : (

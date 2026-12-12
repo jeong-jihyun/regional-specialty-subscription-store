@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "개인정보처리방침 | 산지한
 // 실제 수집 항목·처리 위탁에 맞춰 작성. 바뀌면 시행일과 함께 고친다.
 export default function Privacy() {
   return (
-    <main className="page legal">
+    <main id="main" tabIndex={-1} className="page legal">
       <h1 className="title">개인정보처리방침</h1>
       <p className="caption">시행일 2026년 12월 11일</p>
       <p>산지한입(운영자 정지현, 이하 &lsquo;서비스&rsquo;)은 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고, 관련 고충을 빠르게 처리하기 위해 다음과 같이 처리방침을 둡니다.

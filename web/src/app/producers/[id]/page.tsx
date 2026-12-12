@@ -27,7 +27,7 @@ export default async function ProducerPage({ params }: { params: Promise<{ id: s
   const items = c.products.filter((p) => p.producerId === pr.id);
   const hasPhoto = !!(pr.image || photoOf(pr.id));
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <Link href="/browse" className="btn btnGhost backLink"><Icon name="back" size={18} />둘러보기</Link>
       <article className="producerPage">
         {hasPhoto && <div className="producerHero"><Photo k={pr.id} src={pr.image} emoji="" alt={`${pr.place} 산지 풍경`} className="cover" sizes="(min-width:1024px) 1040px, 100vw" priority /></div>}
