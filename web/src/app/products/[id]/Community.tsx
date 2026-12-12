@@ -7,7 +7,7 @@ import { type Inquiry, type Review, ask, deleteReview, loadProductInquiries, loa
 
 const day = (s: string) => s.slice(0, 10).replace(/-/g, ".");
 function Stars({ n, size = 14 }: { n: number; size?: number }) {
-  return <span className="stars" style={{ fontSize: size }} role="img" aria-label={n ? `별점 ${n}점` : "아직 별점 없음"}>{"★★★★★".slice(0, n)}<span className="starsOff">{"★★★★★".slice(n)}</span></span>;
+  return <span className="stars" style={{ fontSize: size }} role="img" aria-label={`별점 ${n}점`}>{"★★★★★".slice(0, n)}<span className="starsOff">{"★★★★★".slice(n)}</span></span>;
 }
 
 export default function Community({ productId }: { productId: string }) {
